@@ -37,3 +37,15 @@ test('simulation respects daily loss stop and contract cap', () => {
   assert.ok(result.every(t=>t.contracts<=2));
   assert.equal(result.length, 1, 'must stop opening trades after daily net loss limit');
 });
+
+test('simulation does not overlap trades and resolves stop before target', () => {
+  const rows = [
+    {timestamp:'2026-11-02T12:00:00.000Z',open:100,high:125,low:89,close:110,volume:1,symbol:'WINZ26'},
+    {timestamp:'2026-11-02T12:01:00.000Z',open:100,high:101,low:99,close:100,volume:1,symbol:'WINZ26'},
+    {timestamp:'2026-11-02T12:02:00.000Z',open:100,high:101,low:99,close:100,volume:1,symbol:'WINZ26'}
+  ];
+  const result=simulate(rows,[{index:0,side:'long',stop:90,target:120},{index:1,side:'long',stop:90,target:120}],{riskPerTrade:15,dailyStop:50,pointValue:0.2,contracts:1,feePerSide:0,slippagePoints:0});
+  assert.equal(result.length,1,'second trade must not open while first is still active');
+  assert.equal(result[0].reason,'stop (conservador)');
+  assert.equal(result[0].exit,90);
+});
