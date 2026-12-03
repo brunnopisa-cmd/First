@@ -37,6 +37,7 @@
 ### Task 1: Historical WIN CSV ingestion and validation
 
 **Files:**
+- Create: `src/win_lab/__init__.py`
 - Create: `src/win_lab/data.py`
 - Create: `tests/test_win_lab_data.py`
 - Modify: `src/__init__.py` only if package exports are needed
@@ -104,7 +105,7 @@
 - Consumes: bars, `Signal`, and `BacktestConfig`.
 - Produces: `TradeRecord` with entry/exit, side, contracts, stop/target, gross P&L, costs, net P&L, exit reason.
 - Produces: `size_position(stop_points, risk_per_trade_brl, max_contracts, point_value_brl, estimated_round_trip_cost_brl) -> int`.
-- Defaults: risk per trade R$15, daily stop R$50, 1 contract default, 2 max; configurable.
+- Daily stop default: R$50; 1 contract default, 2 max. Risk per trade is a required configurable input and must not be silently fixed at R$15 or any other value without user approval.
 - If a gap opens beyond stop, simulate fill at the worse opening price. If stop and target are both touched in one OHLC bar, assume stop first.
 - No new trade after realized daily net loss reaches the configured daily stop.
 
