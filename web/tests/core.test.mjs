@@ -34,5 +34,5 @@ test('generates A, B and C result sets without future data', () => {
 test('simulation respects daily loss stop and contract cap', () => {
   const rows = Array.from({length:4}, (_,i)=>({timestamp:new Date(Date.UTC(2026,10,2,12,i)).toISOString(),open:100,high:101,low:90,close:91,volume:1,symbol:'WINZ26'}));
   const result=simulate(rows,[{index:0,side:'long',stop:90,target:120},{index:1,side:'long',stop:90,target:120}],{riskPerTrade:100,dailyStop:5,pointValue:0.2,contracts:9,feePerSide:0,slippagePoints:0});
-  assert.ok(result.every(t=>t.contracts<=2));
+  assert.ok(result.every(t=>t.contracts<=2));\n  assert.equal(result.length, 1, 'must stop opening trades after daily net loss limit');
 });
