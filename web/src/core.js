@@ -89,15 +89,15 @@ function signalCandidates(rows) {
   return out;
 }
 export function simulate(rows, signals, cfg) {
-  const trades=[]; let daily={}; const pointValue=cfg.pointValue??0.2, cap=Math.min(2,Math.max(1,Number(cfg.contracts)||1));
+  const trades=[]; let daily={}; let lastExitIndex=-1; const pointValue=cfg.pointValue??0.2, cap=Math.min(2,Math.max(1,Number(cfg.contracts)||1));
   for(const s of signals){
     const day=dayKey(rows[s.index]?.timestamp||'');
     if((daily[day]||0)<=-(Number(cfg.dailyStop)||50)) continue;
-    const bar=rows[s.index]; if(!bar||s.index>=rows.length)continue;
+    const bar=rows[s.index]; if(!bar||s.index>=rows.length||s.index<=lastExitIndex)continue;
     const entry=bar.open, stopDistance=Math.abs(entry-(s.stop??(s.side==='long'?entry- Math.max(10,entry*0.00025):entry+Math.max(10,entry*0.00025))));
     const risk=Math.max(1,Number(cfg.riskPerTrade)||0); if(!risk) continue;
     const fee=Number(cfg.feePerSide)||0, slip=Math.max(0,Number(cfg.slippagePoints)||0);
-    const contracts=Math.min(cap,Math.max(0,Math.floor(risk/(stopDistance*pointValue+fee*2+slip*pointValue))));
+    const contracts=Math.min(cap,Math.max(0,Math.floor(risk/(stopDistance*pointValue+fee*2+slip*2*pointValue))));
     if(!contracts)continue;
     const stop=s.stop??(s.side==='long'?entry-stopDistance:entry+stopDistance);
     const target=s.target??(s.side==='long'?entry+stopDistance*1.5:entry-stopDistance*1.5);
@@ -108,7 +108,7 @@ export function simulate(rows, signals, cfg) {
     }
     const points=(s.side==='long'?exit-entry:entry-exit)-slip*2;
     const gross=points*pointValue*contracts, costs=fee*2*contracts, net=gross-costs;
-    daily[day]=(daily[day]||0)+net;
+    daily[day]=(daily[day]||0)+net; lastExitIndex=exitIndex;
     trades.push({...s,entry,exit,exitIndex,contracts,points,gross,costs,net,reason,day,dailyNet:daily[day]});
   }
   return trades;
