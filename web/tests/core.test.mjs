@@ -49,3 +49,9 @@ test('simulation does not overlap trades and resolves stop before target', () =>
   assert.equal(result[0].reason,'stop (conservador)');
   assert.equal(result[0].exit,90);
 });
+
+test('parses Brazilian semicolon CSV with decimal comma and thousands separator', () => {
+  const rows=parseCandlesCsv('Data;Abertura;Máxima;Mínima;Fechamento;Ativo\n02/11/2026 09:00;130.000,00;130.020,00;129.995,00;130.010,00;WINZ26');
+  assert.equal(rows[0].open,130000);
+  assert.equal(rows[0].close,130010);
+});
