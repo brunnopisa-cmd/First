@@ -1,0 +1,79 @@
+// Sinalizador visual WIN 1 minuto - NTSL
+// ATENCAO: aplicar em grafico de 1 minuto do contrato vigente do WIN.
+// Este codigo NAO envia, altera ou cancela ordens.
+// O sinal e calculado sobre o candle [1] ja fechado e aparece no candle seguinte.
+
+input
+  FastEMAPeriod(9);
+  SlowEMAPeriod(21);
+  RSIPeriod(14);
+  BreakoutLookback(5);
+  StopLookback(5);
+  StopBufferPoints(5);
+  MaxStopPoints(50);
+  RSIBuyMin(55);
+  RSIBuyMax(75);
+  RSISellMin(25);
+  RSISellMax(45);
+
+var
+  fastEMAValue : Float;
+  slowEMAValue : Float;
+  rsiValue : Float;
+  priorHigh : Float;
+  priorLow : Float;
+  buyStop : Float;
+  sellStop : Float;
+  buyDistance : Float;
+  sellDistance : Float;
+  buySignal : Boolean;
+  sellSignal : Boolean;
+
+begin
+  buySignal := False;
+  sellSignal := False;
+
+  // Aguarda historico suficiente e parametros positivos.
+  if (CurrentBar > SlowEMAPeriod + BreakoutLookback + StopLookback + 2) and
+     (FastEMAPeriod > 0) and (SlowEMAPeriod > FastEMAPeriod) and
+     (RSIPeriod > 1) and (BreakoutLookback > 0) and
+     (StopLookback > 0) and (StopBufferPoints >= 0) and
+     (MaxStopPoints > 0) then
+  begin
+    // Todos os filtros usam o candle [1], que ja foi encerrado.
+    fastEMAValue := MediaExp(FastEMAPeriod, Close)[1];
+    slowEMAValue := MediaExp(SlowEMAPeriod, Close)[1];
+    rsiValue := RSI(RSIPeriod, 0)[1];
+
+    // A janela de rompimento termina em [2], excluindo o candle do sinal [1].
+    priorHigh := Highest(High, BreakoutLookback)[2];
+    priorLow := Lowest(Low, BreakoutLookback)[2];
+
+    // Stop considera o candle do sinal e os candles anteriores.
+    buyStop := Lowest(Low, StopLookback)[1] - StopBufferPoints;
+    sellStop := Highest(High, StopLookback)[1] + StopBufferPoints;
+    buyDistance := Close[1] - buyStop;
+    sellDistance := sellStop - Close[1];
+
+    // Compra: tendencia de alta, RSI direcional e rompimento confirmado no fechamento.
+    buySignal := (fastEMAValue > slowEMAValue) and
+                 (fastEMAValue > MediaExp(FastEMAPeriod, Close)[2]) and
+                 (rsiValue >= RSIBuyMin) and (rsiValue <= RSIBuyMax) and
+                 (Close[1] > Open[1]) and (Close[1] > priorHigh) and
+                 (buyDistance > 0) and (buyDistance <= MaxStopPoints);
+
+    // Venda: condicoes simetricas de baixa.
+    sellSignal := (fastEMAValue < slowEMAValue) and
+                  (fastEMAValue < MediaExp(FastEMAPeriod, Close)[2]) and
+                  (rsiValue >= RSISellMin) and (rsiValue <= RSISellMax) and
+                  (Close[1] < Open[1]) and (Close[1] < priorLow) and
+                  (sellDistance > 0) and (sellDistance <= MaxStopPoints);
+
+    if buySignal then
+      PlotText("COMPRA | STOP " + FloatToString(buyStop, 0) +
+               " | " + FloatToString(buyDistance, 0) + " pts", clLime, 0, 8)
+    else if sellSignal then
+      PlotText("VENDA | STOP " + FloatToString(sellStop, 0) +
+               " | " + FloatToString(sellDistance, 0) + " pts", clRed, 2, 8);
+  end;
+end;
