@@ -105,7 +105,7 @@ export function simulate(rows, signals, cfg) {
       if(stopHit||targetHit){exit=stopHit?(s.side==='long'?Math.min(stop,b.open):Math.max(stop,b.open)):target;reason=stopHit?'stop (conservador)':'alvo';exitIndex=j;break;}
     }
     const points=(s.side==='long'?exit-entry:entry-exit)-slip*2;
-    const gross=points*pointValue*contracts, costs=fee*2*contracts, net=gross-costs, day=dayKey(rows[s.index].timestamp);
+    const gross=points*pointValue*contracts, costs=fee*2*contracts, net=gross-costs;
     daily[day]=(daily[day]||0)+net;
     trades.push({...s,entry,exit,exitIndex,contracts,points,gross,costs,net,reason,day,dailyNet:daily[day]});
   }
