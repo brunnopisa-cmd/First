@@ -91,6 +91,8 @@ function signalCandidates(rows) {
 export function simulate(rows, signals, cfg) {
   const trades=[]; let daily={}; const pointValue=cfg.pointValue??0.2, cap=Math.min(2,Math.max(1,Number(cfg.contracts)||1));
   for(const s of signals){
+    const day=dayKey(rows[s.index]?.timestamp||'');
+    if((daily[day]||0)<=-(Number(cfg.dailyStop)||50)) continue;
     const bar=rows[s.index]; if(!bar||s.index>=rows.length)continue;
     const entry=bar.open, stopDistance=Math.abs(entry-(s.stop??(s.side==='long'?entry- Math.max(10,entry*0.00025):entry+Math.max(10,entry*0.00025))));
     const risk=Math.max(1,Number(cfg.riskPerTrade)||0); if(!risk) continue;
