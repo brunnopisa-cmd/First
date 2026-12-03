@@ -1,0 +1,6 @@
+{
+  "name": "win-smc-mobile-lab",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node --test web/tests/*.test.mjs" }
+}
