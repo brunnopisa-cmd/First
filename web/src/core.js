@@ -1,5 +1,9 @@
 const num = (v) => {
-  const n = Number(String(v ?? '').trim().replace(',', '.'));
+  let s=String(v ?? '').trim().replace(/\\s/g,'');
+  const comma=s.lastIndexOf(','), dot=s.lastIndexOf('.');
+  if(comma>=0&&dot>=0) s=comma>dot?s.replace(/\\./g,'').replace(',','.'):s.replace(/,/g,'');
+  else if(comma>=0) s=s.replace(',','.');
+  const n=Number(s);
   if (!Number.isFinite(n)) throw new Error(`número inválido: ${v}`);
   return n;
 };
