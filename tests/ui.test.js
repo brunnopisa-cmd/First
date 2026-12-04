@@ -13,8 +13,8 @@ test("mobile command center keeps every operational area reachable", () => {
 });
 
 test("mobile-first layout gives the market chart a dedicated primary stage", () => {
-  assert.match(html, /class="market-stage"/);
-  assert.match(html, /class="market-summary"/);
+  assert.match(html, /class="[^"]*market-stage"/);
+  assert.match(html, /class="[^"]*market-summary"/);
   assert.match(html, /id="chart"/);
   assert.match(css, /\.market-stage/);
   assert.match(css, /@media\s*\(max-width:\s*760px\)/);
