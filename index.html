@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080d16">
+  <meta name="description" content="WIN Trading Desk — painel visual de leitura e gestão de risco do mini-índice.">
+  <title>WIN Trading Desk</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">W</div><div><strong>WIN<span>DESK</span></strong><small>TRADING SYSTEM</small></div></div>
+      <nav>
+        <div class="nav-label">WORKSPACE</div>
+        <a class="nav-item active" href="#overview"><span>▦</span> Visão geral</a>
+        <a class="nav-item" href="#chart-panel"><span>⌁</span> Sinalizador 1m</a>
+        <a class="nav-item" href="#agents"><span>◈</span> Mesa de agentes</a>
+        <a class="nav-item" href="#risk"><span>⛨</span> Gestão de risco</a>
+        <a class="nav-item" href="#journal"><span>▤</span> Diário de análise</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="mode-card"><div class="mode-head"><span class="pulse"></span> MODO SEGURO</div><p>Somente leitura e análise. Nenhuma ordem é transmitida.</p><div class="mode-tag">EXECUÇÃO BLOQUEADA</div></div>
+        <div class="profile"><div class="avatar">BP</div><div><b>Trader</b><small>Conta em observação</small></div><span class="dots">•••</span></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar"><div class="crumb">Workspace <span>/</span> <b>WIN Trading Desk</b></div><div class="top-actions"><span class="status-pill"><i></i> APP ONLINE</span><button id="clear-log" class="icon-btn" title="Limpar registros">↺</button><div class="avatar small">BP</div></div></header>
+      <section class="content" id="overview">
+        <div class="page-heading"><div><div class="eyebrow">PAINEL OPERACIONAL · 01</div><h1>Visão geral</h1><p>Leitura estruturada do mini-índice com controle de risco e decisão humana.</p></div><div class="heading-right"><span class="demo-banner">● AMBIENTE DEMONSTRAÇÃO</span><button id="analyze" class="primary-btn"><span>✦</span> Executar análise demo</button></div></div>
+        <div class="notice"><span class="notice-icon">ⓘ</span><div><b>Dados sintéticos nesta prévia.</b> O Profit Pro ainda não está conectado a esta página. Não interprete os candles ou sinais demonstrativos como cotação atual ou recomendação de operação.</div><button id="dismiss-notice" aria-label="Fechar aviso">×</button></div>
+        <div class="metric-grid">
+          <article class="metric"><div class="metric-label">ATIVO MONITORADO <span>⌁</span></div><div class="metric-value">WIN <small>1m</small></div><div class="metric-foot"><span class="muted">Contrato configurável</span><span class="neutral-chip">DEMO</span></div></article>
+          <article class="metric"><div class="metric-label">ÚLTIMO PREÇO <span>◉</span></div><div class="metric-value" id="last-price">—</div><div class="metric-foot"><span class="muted">Sem feed de mercado</span><span class="neutral-chip">SINTÉTICO</span></div></article>
+          <article class="metric"><div class="metric-label">SINAL ATUAL <span>↗</span></div><div class="metric-value" id="signal-state">AGUARDANDO</div><div class="metric-foot"><span class="muted">Confirmação candle fechado</span><span class="neutral-chip">MANUAL</span></div></article>
+          <article class="metric" id="risk"><div class="metric-label">LIMITE DE RISCO DIÁRIO <span>⛨</span></div><div class="metric-value">R$ 15,00</div><div class="metric-foot"><span class="muted">Referência configurada</span><span class="warning-chip">NÃO GARANTIDO</span></div></article>
+        </div>
+        <div class="workspace-grid">
+          <section class="panel chart-panel" id="chart-panel"><div class="panel-header"><div><h2>Gráfico de leitura</h2><p>Mini-índice · candles demonstrativos</p></div><div class="chart-tools"><span class="timeframe active">1m</span><span class="timeframe">5m</span><span class="chart-legend"><i class="green"></i> Alta <i class="red"></i> Baixa</span></div></div><div class="chart-wrap"><canvas id="chart" aria-label="Gráfico sintético demonstrativo"></canvas><div class="chart-overlay">DEMO · NÃO É COTAÇÃO</div></div><div class="chart-footer"><span><i class="green"></i> EMA 9</span><span><i class="blue"></i> EMA 21</span><span id="chart-info">Série sintética · carregada no navegador</span></div></section>
+          <section class="panel signal-panel"><div class="panel-header"><div><h2>Signal engine</h2><p>Condições técnicas candidatas</p></div><span class="engine-badge">PREVIEW</span></div><div class="signal-empty" id="signal-result"><div class="signal-symbol">⌁</div><h3>Nenhum sinal validado</h3><p>Execute uma análise demonstrativa para ver o fluxo de avaliação. O resultado não representa mercado real.</p></div><div class="signal-rules"><div><span>Filtro de tendência</span><b id="trend">Aguardando</b></div><div><span>Confirmação RSI</span><b id="rsi">Aguardando</b></div><div><span>Stop técnico</span><b id="stop">—</b></div><div><span>Risco bruto estimado</span><b id="gross-risk">—</b></div></div></section>
+        </div>
+        <section class="panel agents-panel" id="agents"><div class="panel-header"><div><h2>Mesa de agentes</h2><p>Especialistas em análise — sem execução de ordens</p></div><span class="count-badge">8 ESPECIALISTAS</span></div><div class="agents-grid">
+          <div class="agent"><div class="agent-icon blue-bg">⌁</div><div><b>Estrutura / Dow</b><small>Price action</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon purple-bg">◫</div><div><b>Volume & fluxo</b><small>Atividade</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon teal-bg">◈</div><div><b>Contexto macro</b><small>Macro cenário</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon orange-bg">⌖</div><div><b>Volatilidade</b><small>Regime de mercado</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon red-bg">⛨</div><div><b>Risk manager</b><small>Veto independente</small></div><span class="agent-state safe">VETO ATIVO</span></div>
+          <div class="agent"><div class="agent-icon green-bg">⌘</div><div><b>Adversarial</b><small>Busca falhas</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon gold-bg">✎</div><div><b>Auditoria</b><small>Rastreabilidade</small></div><span class="agent-state idle">EM ESPERA</span></div>
+          <div class="agent"><div class="agent-icon slate-bg">✦</div><div><b>Orquestrador</b><small>Síntese da equipe</small></div><span class="agent-state idle">EM ESPERA</span></div>
+        </div></section>
+        <div class="bottom-grid"><section class="panel risk-panel"><div class="panel-header"><div><h2>Parâmetros de risco</h2><p>Barreiras auxiliares da análise</p></div><span class="lock-badge">⌑ BLOQUEIO</span></div><div class="risk-row"><label for="stop-cap">Stop técnico máximo</label><div class="input-wrap"><input id="stop-cap" type="number" min="1" max="75" value="50"><span>pontos</span></div></div><div class="risk-row"><label for="contracts">Contratos de referência</label><div class="input-wrap"><input id="contracts" type="number" min="1" max="1" value="1" disabled><span>contrato</span></div></div><div class="risk-row"><label for="daily-loss">Perda acumulada informada</label><div class="input-wrap"><input id="daily-loss" type="number" min="0" max="15" value="0" step="0.5"><span>R$</span></div></div><div class="risk-progress"><div class="risk-progress-label"><span>Consumo informado do limite</span><b id="risk-percent">0%</b></div><div class="progress-track"><div id="risk-bar" class="progress-fill"></div></div><small>Indicador auxiliar: não monitora operações manuais nem bloqueia a conta do Profit.</small></div></section>
+        <section class="panel journal-panel" id="journal"><div class="panel-header"><div><h2>Diário de análise</h2><p>Eventos desta sessão no navegador</p></div><button id="export-log" class="secondary-btn">↧ Exportar CSV</button></div><div class="table-wrap"><table><thead><tr><th>HORÁRIO</th><th>EVENTO</th><th>STATUS</th><th>DETALHE</th></tr></thead><tbody id="journal-body"><tr class="empty-row"><td colspan="4">Nenhuma análise executada nesta sessão.</td></tr></tbody></table></div></section></div>
+        <footer><span>WIN<span class="footer-accent">DESK</span> · Build 0.1 preview</span><span>Somente análise manual · Roteamento de ordens ausente</span></footer>
+      </section>
+    </main>
+  </div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
