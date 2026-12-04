@@ -91,7 +91,8 @@ function analyzeDemo() {
   const breakout = direction === "COMPRA" ? latest.close > Math.max(...candles.slice(-7, -1).map(c => c.high)) : latest.close < Math.min(...candles.slice(-7, -1).map(c => c.low));
   const rsiValue = calculateRSI(closes, 14);
   const rsiOK = direction === "COMPRA" ? rsiValue >= 50 && rsiValue < 72 : rsiValue <= 50 && rsiValue > 28;
-  const stopPoints = Math.ceil(Math.abs(latest.close - (direction === "COMPRA" ? Math.min(...candles.slice(-5).map(c => c.low)) : Math.max(...candles.slice(-5).map(c => c.high)))) || 1;
+  const stopBase = direction === "COMPRA" ? Math.min(...candles.slice(-5).map(c => c.low)) : Math.max(...candles.slice(-5).map(c => c.high));
+  const stopPoints = Math.ceil(Math.abs(latest.close - stopBase)) || 1;
   const stopCap = Number($("stop-cap").value) || 50, dailyLoss = Math.max(0, Number($("daily-loss").value) || 0);
   const risk = evaluateSignalRisk({ stopPoints, maxStopPoints: stopCap, dataFresh: true, contracts: 1, dailyRiskLimitBRL: DEFAULT_DAILY_RISK_LIMIT_BRL, dailyLossBRL: dailyLoss });
   const candidate = trendOK && breakout && rsiOK;
