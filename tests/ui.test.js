@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
 const css = await readFile(new URL("../styles.css", import.meta.url), "utf8");
+const app = await readFile(new URL("../src/app.js", import.meta.url), "utf8");
 
 test("mobile command center keeps every operational area reachable", () => {
   for (const target of ["overview", "chart-panel", "agents", "risk", "journal"]) {
@@ -32,4 +33,22 @@ test("mobile navigation has accessible labels and safe-area spacing", () => {
   assert.match(html, /aria-label="Navegação principal"/);
   assert.match(html, /aria-label="Gráfico"/);
   assert.match(css, /env\(safe-area-inset-bottom\)/);
+});
+
+test("every HTML id is unique", () => {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, new Set(ids).size, "HTML contains duplicate id attributes");
+});
+
+test("all CSS custom properties referenced by the app are defined", () => {
+  const defined = new Set([...css.matchAll(/--([a-z0-9-]+)\s*:/g)].map(match => match[1]));
+  const referenced = [...(css + app).matchAll(/var\(--([a-z0-9-]+)\)/g)].map(match => match[1]);
+  const missing = [...new Set(referenced.filter(name => !defined.has(name)))];
+  assert.deepEqual(missing, [], "Undefined CSS variables: " + missing.join(", "));
+});
+
+test("mobile navigation exposes active state and touch targets", () => {
+  assert.match(app, /aria-current/);
+  assert.match(css, /min-height:\s*44px/);
+  assert.match(css, /:focus-visible/);
 });
