@@ -1,0 +1,152 @@
+import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
+
+const $ = (id) => document.getElementById(id);
+const state = { candles: [], log: [], lastSignal: null };
+const fmtBRL = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const fmtPrice = (value) => value.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+const timeNow = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+function makeDemoCandles(count = 72) {
+  let close = 179500;
+  return Array.from({ length: count }, (_, i) => {
+    const drift = Math.sin(i / 8) * 22 + (Math.random() - 0.49) * 65;
+    const open = close;
+    close = Math.max(178800, Math.min(180400, open + drift));
+    const high = Math.max(open, close) + Math.random() * 28;
+    const low = Math.min(open, close) - Math.random() * 28;
+    return { time: i, open, high, low, close, volume: 100 + Math.random() * 800 };
+  });
+}
+
+function ema(values, period) {
+  if (!values.length) return [];
+  const alpha = 2 / (period + 1);
+  let prev = values[0];
+  return values.map((value, index) => {
+    prev = index === 0 ? value : alpha * value + (1 - alpha) * prev;
+    return prev;
+  });
+}
+
+function drawChart() {
+  const canvas = $("chart");
+  if (!canvas || !state.candles.length) return;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+  canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  const w = rect.width, h = rect.height, pad = { top: 12, right: 48, bottom: 14, left: 8 };
+  const candles = state.candles, closes = candles.map(c => c.close);
+  const e9 = ema(closes, 9), e21 = ema(closes, 21);
+  const min = Math.min(...candles.map(c => c.low)), max = Math.max(...candles.map(c => c.high));
+  const range = max - min || 1, plotH = h - pad.top - pad.bottom, plotW = w - pad.left - pad.right;
+  const y = v => pad.top + (max - v) / range * plotH;
+  ctx.clearRect(0, 0, w, h);
+  ctx.strokeStyle = "#1d2a3a"; ctx.lineWidth = 1;
+  for (let j = 0; j <= 4; j++) {
+    const yy = pad.top + j * plotH / 4;
+    ctx.beginPath(); ctx.moveTo(pad.left, yy); ctx.lineTo(w - pad.right + 4, yy); ctx.stroke();
+    ctx.fillStyle = "#6e8096"; ctx.font = "9px monospace"; ctx.fillText(fmtPrice(max - range * j / 4), w - pad.right + 7, yy + 3);
+  }
+  const slot = plotW / candles.length, bodyW = Math.max(2, slot * .56);
+  candles.forEach((c, i) => {
+    const x = pad.left + i * slot + slot / 2, up = c.close >= c.open;
+    ctx.strokeStyle = up ? "#27d69b" : "#ff647c"; ctx.fillStyle = ctx.strokeStyle;
+    ctx.beginPath(); ctx.moveTo(x, y(c.high)); ctx.lineTo(x, y(c.low)); ctx.stroke();
+    const top = y(Math.max(c.open, c.close)), bottom = y(Math.min(c.open, c.close));
+    ctx.fillRect(x - bodyW / 2, top, bodyW, Math.max(1.5, bottom - top));
+  });
+  const line = (arr, color) => {
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    arr.forEach((v, i) => { const x = pad.left + i * slot + slot / 2; if (!i) ctx.moveTo(x, y(v)); else ctx.lineTo(x, y(v)); });
+    ctx.stroke();
+  };
+  line(e9, "#6da8ff"); line(e21, "#ad8cff");
+}
+
+function addLog(event, status, detail) {
+  state.log.unshift({ time: timeNow(), event, status, detail });
+  state.log = state.log.slice(0, 50);
+  renderLog();
+}
+function renderLog() {
+  const tbody = $("journal-body");
+  if (!state.log.length) { tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Nenhuma análise executada nesta sessão.</td></tr>'; return; }
+  tbody.innerHTML = state.log.map(item => {
+    const tag = item.status === "VETO" ? "veto" : "demo";
+    return `<tr><td>${item.time}</td><td>${escapeHtml(item.event)}</td><td><span class="journal-status ${tag}">${escapeHtml(item.status)}</span></td><td>${escapeHtml(item.detail)}</td></tr>`;
+  }).join("");
+}
+function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
+
+function analyzeDemo() {
+  const candles = state.candles, closes = candles.map(c => c.close);
+  if (candles.length < 22) { addLog("Análise demo", "VETO", "Histórico insuficiente."); return; }
+  const e9 = ema(closes, 9), e21 = ema(closes, 21);
+  const latest = candles.at(-1), prev = candles.at(-2);
+  const direction = e9.at(-1) > e21.at(-1) ? "COMPRA" : "VENDA";
+  const trendOK = direction === "COMPRA" ? latest.close > e9.at(-1) : latest.close < e9.at(-1);
+  const breakout = direction === "COMPRA" ? latest.close > Math.max(...candles.slice(-7, -1).map(c => c.high)) : latest.close < Math.min(...candles.slice(-7, -1).map(c => c.low));
+  const rsiValue = calculateRSI(closes, 14);
+  const rsiOK = direction === "COMPRA" ? rsiValue >= 50 && rsiValue < 72 : rsiValue <= 50 && rsiValue > 28;
+  const stopPoints = Math.ceil(Math.abs(latest.close - (direction === "COMPRA" ? Math.min(...candles.slice(-5).map(c => c.low)) : Math.max(...candles.slice(-5).map(c => c.high)))) || 1;
+  const stopCap = Number($("stop-cap").value) || 50, dailyLoss = Math.max(0, Number($("daily-loss").value) || 0);
+  const risk = evaluateSignalRisk({ stopPoints, maxStopPoints: stopCap, dataFresh: true, contracts: 1, dailyRiskLimitBRL: DEFAULT_DAILY_RISK_LIMIT_BRL, dailyLossBRL: dailyLoss });
+  const candidate = trendOK && breakout && rsiOK;
+  const approved = candidate && risk.allowed;
+  $("signal-state").textContent = approved ? direction : "SEM SINAL";
+  $("signal-state").style.color = approved ? (direction === "COMPRA" ? "var(--green)" : "var(--red)") : "var(--text)";
+  $("trend").textContent = trendOK ? "Confirmada" : "Sem confirmação";
+  $("trend").style.color = trendOK ? "var(--green)" : "var(--muted)";
+  $("rsi").textContent = `${rsiValue.toFixed(1)} · ${rsiOK ? "OK" : "Não confirmado"}`;
+  $("stop").textContent = `${stopPoints} pts`;
+  $("gross-risk").textContent = fmtBRL(risk.grossRiskBRL ?? 0);
+  $("signal-result").innerHTML = approved
+    ? `<div class="signal-symbol" style="color:${direction === "COMPRA" ? "var(--green)" : "var(--red)"}">${direction === "COMPRA" ? "↗" : "↘"}</div><h3 style="color:${direction === "COMPRA" ? "var(--green)" : "var(--red)"}">${direction} · DEMO</h3><p>Condições técnicas candidatas satisfeitas na série sintética. Não é sinal de mercado real.</p>`
+    : `<div class="signal-symbol">⛨</div><h3>${candidate ? "VETO DE RISCO" : "SEM CONFLUÊNCIA"}</h3><p>${candidate ? risk.reason : "Filtros de tendência, rompimento e RSI não convergiram. Não gerar sinal."} · Série demonstrativa.</p>`;
+  state.lastSignal = { direction, approved, stopPoints, risk };
+  addLog("Análise demonstrativa", approved ? "DEMO" : "VETO", approved ? `${direction} candidato; stop ${stopPoints} pts; risco bruto ${fmtBRL(risk.grossRiskBRL)}` : candidate ? risk.reason : "Filtros técnicos não convergiram.");
+}
+function calculateRSI(values, period) {
+  if (values.length <= period) return 50;
+  let gain = 0, loss = 0;
+  for (let i = values.length - period; i < values.length; i++) {
+    const delta = values[i] - values[i - 1];
+    if (delta > 0) gain += delta; else loss -= delta;
+  }
+  if (loss === 0) return 100;
+  const rs = (gain / period) / (loss / period);
+  return 100 - 100 / (1 + rs);
+}
+function updateRiskMeter() {
+  const loss = Math.max(0, Number($("daily-loss").value) || 0);
+  const pct = Math.min(100, loss / DEFAULT_DAILY_RISK_LIMIT_BRL * 100);
+  $("risk-percent").textContent = `${pct.toFixed(0)}%`;
+  $("risk-bar").style.width = `${pct}%`;
+  $("risk-bar").style.background = pct >= 80 ? "var(--red)" : "linear-gradient(90deg,#2bd49d,#e8bd69)";
+  if (loss >= DEFAULT_DAILY_RISK_LIMIT_BRL) addLog("Limite de risco informado", "VETO", "Referência de perda diária atingida; app permanece sem transmissão de ordens.");
+}
+function exportCSV() {
+  const rows = [["Horário","Evento","Status","Detalhe"], ...state.log.map(x => [x.time,x.event,x.status,x.detail])];
+  const csv = rows.map(row => row.map(cell => `"${String(cell).replaceAll('"','""')}"`).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = "win-desk-diario.csv"; a.click(); URL.revokeObjectURL(url);
+}
+function init() {
+  state.candles = makeDemoCandles();
+  $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
+  drawChart(); window.addEventListener("resize", drawChart);
+  $("analyze").addEventListener("click", analyzeDemo);
+  $("daily-loss").addEventListener("input", updateRiskMeter);
+  $("stop-cap").addEventListener("change", () => addLog("Parâmetro alterado", "DEMO", `Stop técnico máximo: ${$("stop-cap").value} pts`));
+  $("export-log").addEventListener("click", exportCSV);
+  $("clear-log").addEventListener("click", () => { state.log = []; renderLog(); });
+  $("dismiss-notice").addEventListener("click", () => document.querySelector(".notice").remove());
+  document.querySelectorAll(".timeframe").forEach(button => button.addEventListener("click", () => {
+    document.querySelectorAll(".timeframe").forEach(b => b.classList.remove("active")); button.classList.add("active");
+    addLog("Timeframe selecionado", "DEMO", `${button.textContent} · ainda usando série sintética`);
+  }));
+}
+init();
