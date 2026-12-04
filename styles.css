@@ -55,7 +55,7 @@ a{color:inherit}
 .eyebrow span{color:#586e81}
 .welcome-row h1{margin:0;font-size:clamp(22px,2.2vw,30px);line-height:1.2;letter-spacing:-1.05px;font-weight:800}
 .welcome-row p{margin:8px 0 0;color:#91a1b3;font-size:12px}
-.primary-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:0;border-radius:8px;background:linear-gradient(135deg,#61edbf,#35c99d);color:#071810;font-size:11px;font-weight:850;box-shadow:0 7px 24px #2cc99a24;white-space:nowrap}
+.primary-button{min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border:0;border-radius:8px;background:linear-gradient(135deg,#61edbf,#35c99d);color:#071810;font-size:11px;font-weight:850;box-shadow:0 7px 24px #2cc99a24;white-space:nowrap}
 .primary-button:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .primary-button span{font-size:15px}
 .notice{display:flex;align-items:center;gap:12px;padding:12px 15px;margin-bottom:16px;border:1px solid #59482c;border-radius:9px;background:linear-gradient(100deg,#251f16,#1a1b19);color:#ddc99e}
@@ -134,7 +134,7 @@ a{color:inherit}
 .risk-form{padding:3px 17px}
 .risk-field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid #1c2a38;color:#91a1b4;font-size:9px}
 .field-control{display:flex;align-items:center;gap:6px}
-.field-control input{width:67px;padding:7px 8px;border:1px solid #2b3c4e;border-radius:6px;background:#09121c;color:#e2ebf4;text-align:right;font:10px var(--mono)}
+.field-control input{min-height:40px;width:67px;padding:7px 8px;border:1px solid #2b3c4e;border-radius:6px;background:#09121c;color:#e2ebf4;text-align:right;font:10px var(--mono)}
 .field-control input:disabled{opacity:.55}
 .field-control small{min-width:38px;color:#718398;font:8px var(--mono)}
 .risk-meter{padding:13px 17px 15px}
@@ -195,14 +195,14 @@ td{padding:11px 13px;border-top:1px solid #1b2937;color:#a7b5c4;font-size:9px}
   .notice button{padding:0 3px;font-size:19px}
   .market-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
   .summary-card{padding:12px 11px 10px;border-radius:9px}
-  .summary-top{font-size:7px;letter-spacing:.4px}
+  .summary-top{font-size:8px;letter-spacing:.4px}
   .tiny-icon{font-size:12px}
   .instrument-name,.summary-value{margin:12px 0 10px;font-size:20px}
   .instrument-name span{font-size:8px}
   .summary-value{font-size:17px}
   .summary-value.status-wait{font-size:12px}
   .summary-bottom{font-size:8px}
-  .tag{font-size:6px;padding:4px 5px}
+  .tag{font-size:7px;padding:4px 5px}
   .market-layout,.lower-layout{gap:10px;margin-bottom:10px}
   .panel{border-radius:10px}
   .panel-heading{padding:14px 13px;gap:8px}
@@ -230,12 +230,12 @@ td{padding:11px 13px;border-top:1px solid #1b2937;color:#a7b5c4;font-size:9px}
   .specialists-grid{grid-template-columns:1fr 1fr;gap:6px;padding:9px}
   .specialist{gap:7px;padding:8px 7px}
   .specialist-icon{flex-basis:27px;width:27px;height:27px;font-size:13px}
-  .specialist-copy b{font-size:8px}
-  .specialist-copy small{font-size:7px;margin-top:3px}
-  .specialist-state{font-size:6px;padding:4px}
+  .specialist-copy b{font-size:9px}
+  .specialist-copy small{font-size:8px;margin-top:3px}
+  .specialist-state{font-size:7px;padding:4px}
   .risk-form{padding:2px 13px}
   .risk-field{padding:10px 0;font-size:8px}
-  .field-control input{width:62px;padding:7px 6px;font-size:9px}
+  .field-control input{min-height:40px;width:62px;padding:7px 6px;font-size:9px}
   .field-control small{font-size:7px;min-width:33px}
   .risk-meter{padding:12px 13px 14px}
   .meter-heading{font-size:8px}
@@ -248,24 +248,36 @@ td{padding:11px 13px;border-top:1px solid #1b2937;color:#a7b5c4;font-size:9px}
   .app-footer{display:block;padding:16px 2px 4px;font-size:7px;line-height:1.8}
   .app-footer span:last-child{display:block}
   .mobile-nav{position:fixed;inset:auto 0 0;z-index:50;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #263747;background:rgba(8,15,23,.96);backdrop-filter:blur(18px)}
-  .mobile-nav-item{display:flex;min-width:0;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border-radius:8px;color:#788da2;text-decoration:none}
+  .mobile-nav-item{display:flex;min-width:0;min-height:48px;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:48px;border-radius:8px;color:#788da2;text-decoration:none}
   .mobile-nav-item span{font-size:17px;line-height:1}
-  .mobile-nav-item small{font-size:7px;font-weight:700;letter-spacing:.2px}
+  .mobile-nav-item small{font-size:9px;font-weight:700;letter-spacing:.2px}
   .mobile-nav-item.active{color:var(--mint);background:#11251f}
 }
 @media(max-width:380px){
   .page-content{padding-left:11px;padding-right:11px}
   .welcome-row h1{font-size:21px}
   .summary-card{padding-left:9px;padding-right:9px}
-  .summary-top{font-size:6px}
+  .summary-top{font-size:7px}
   .summary-value{font-size:15px}
   .specialists-grid{gap:5px;padding:7px}
   .specialist{padding:7px 6px;gap:6px}
   .specialist-icon{flex-basis:24px;width:24px;height:24px;font-size:12px}
-  .specialist-copy b{font-size:7px}
-  .specialist-state{font-size:5px;padding:3px}
+  .specialist-copy b{font-size:8px}
+  .specialist-state{font-size:6px;padding:3px}
   .chart-wrap{height:230px}
 }
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+
+/* Accessible interaction states */
+:where(a,button,input,textarea,select):focus-visible{
+  outline:2px solid var(--mint);
+  outline-offset:3px;
+}
+@media(max-width:760px){
+  .primary-button{min-height:46px}
+  .timeframe{min-height:36px}
+  .notice button{min-width:32px;min-height:32px}
+  .mobile-nav-item{min-height:48px}
 }
