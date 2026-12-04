@@ -98,14 +98,14 @@ function analyzeDemo() {
   const candidate = trendOK && breakout && rsiOK;
   const approved = candidate && risk.allowed;
   $("signal-state").textContent = approved ? direction : "SEM SINAL";
-  $("signal-state").style.color = approved ? (direction === "COMPRA" ? "var(--green)" : "var(--red)") : "var(--text)";
+  $("signal-state").style.color = approved ? (direction === "COMPRA" ? "var(--mint)" : "var(--red)") : "var(--text)";
   $("trend").textContent = trendOK ? "Confirmada" : "Sem confirmação";
-  $("trend").style.color = trendOK ? "var(--green)" : "var(--muted)";
+  $("trend").style.color = trendOK ? "var(--mint)" : "var(--muted)";
   $("rsi").textContent = `${rsiValue.toFixed(1)} · ${rsiOK ? "OK" : "Não confirmado"}`;
   $("stop").textContent = `${stopPoints} pts`;
   $("gross-risk").textContent = fmtBRL(risk.grossRiskBRL ?? 0);
   $("signal-result").innerHTML = approved
-    ? `<div class="signal-symbol" style="color:${direction === "COMPRA" ? "var(--green)" : "var(--red)"}">${direction === "COMPRA" ? "↗" : "↘"}</div><h3 style="color:${direction === "COMPRA" ? "var(--green)" : "var(--red)"}">${direction} · DEMO</h3><p>Condições técnicas candidatas satisfeitas na série sintética. Não é sinal de mercado real.</p>`
+    ? `<div class="signal-symbol" style="color:${direction === "COMPRA" ? "var(--mint)" : "var(--red)"}">${direction === "COMPRA" ? "↗" : "↘"}</div><h3 style="color:${direction === "COMPRA" ? "var(--mint)" : "var(--red)"}">${direction} · DEMO</h3><p>Condições técnicas candidatas satisfeitas na série sintética. Não é sinal de mercado real.</p>`
     : `<div class="signal-symbol">⛨</div><h3>${candidate ? "VETO DE RISCO" : "SEM CONFLUÊNCIA"}</h3><p>${candidate ? risk.reason : "Filtros de tendência, rompimento e RSI não convergiram. Não gerar sinal."} · Série demonstrativa.</p>`;
   state.lastSignal = { direction, approved, stopPoints, risk };
   addLog("Análise demonstrativa", approved ? "DEMO" : "VETO", approved ? `${direction} candidato; stop ${stopPoints} pts; risco bruto ${fmtBRL(risk.grossRiskBRL)}` : candidate ? risk.reason : "Filtros técnicos não convergiram.");
@@ -135,8 +135,36 @@ function exportCSV() {
   const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
   const a = document.createElement("a"); a.href = url; a.download = "win-desk-diario.csv"; a.click(); URL.revokeObjectURL(url);
 }
+
+function setActiveMobileNav(link) {
+  document.querySelectorAll(".mobile-nav-item").forEach(item => {
+    const active = item === link;
+    item.classList.toggle("active", active);
+    if (active) item.setAttribute("aria-current", "page");
+    else item.removeAttribute("aria-current");
+  });
+}
+function initMobileNavigation() {
+  const links = [...document.querySelectorAll(".mobile-nav-item")];
+  links.forEach(link => link.addEventListener("click", () => setActiveMobileNav(link)));
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      const visible = entries.filter(entry => entry.isIntersecting)
+        .sort((left, right) => right.intersectionRatio - left.intersectionRatio)[0];
+      if (!visible) return;
+      const link = links.find(item => item.getAttribute("href") === "#" + visible.target.id);
+      if (link) setActiveMobileNav(link);
+    }, { rootMargin: "-18% 0px -62% 0px", threshold: [0, 0.15, 0.35] });
+    links.forEach(link => {
+      const target = document.querySelector(link.getAttribute("href"));
+      if (target) observer.observe(target);
+    });
+  }
+}
+
 function init() {
   state.candles = makeDemoCandles();
+  initMobileNavigation();
   $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
   drawChart(); window.addEventListener("resize", drawChart);
   $("analyze").addEventListener("click", analyzeDemo);
