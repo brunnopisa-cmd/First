@@ -1,4 +1,5 @@
-import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";\nimport { parseCandlesCSV, runCsvBacktest } from "./csv-backtest.js";
+import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
+import { parseCandlesCSV, runCsvBacktest } from "./csv-backtest.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { candles: [], log: [], lastSignal: null };
@@ -193,8 +194,8 @@ function setupBacktest(){
   $("export-backtest").addEventListener("click",()=>{
     if(!lastBacktest)return;
     const rows=[["Sinal","Entrada","Lado","Preço entrada","Stop","Alvo","Saída","Preço saída","P&L BRL","Motivo"],...lastBacktest.trades.map(t=>[t.signalTime,t.entryTime,t.direction,t.entry,t.stop,t.target,t.exitTime,t.exit,t.pnl,t.reason])];
-    const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\\r\\n");
-    const url=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="win-backtest-operacoes.csv";a.click();URL.revokeObjectURL(url);
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\r\n");
+    const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="win-backtest-operacoes.csv";a.click();URL.revokeObjectURL(url);
   });
 }
 \nfunction init() {
