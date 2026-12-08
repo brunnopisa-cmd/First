@@ -23,7 +23,7 @@ test("backtest is deterministic and keeps one-contract R$15 risk default",()=>{
 test("imports Profit-style Portuguese CSV with separate date and time columns",()=>{
  const rows=["Data;Hora;Abertura;Máxima;Mínima;Fechamento"];
  for(let i=0;i<31;i++) rows.push(`08/12/2026;09:${String(i).padStart(2,"0")}:00;100,0;102,0;99,0;101,0`);
- const bars=parseCandlesCSV(rows.join("\\n"));
+ const bars=parseCandlesCSV(rows.join("\n"));
  assert.equal(bars.length,31);
  assert.equal(bars[0].close,101);
  assert.equal(new Date(bars[1].ts).getMinutes(),1);
