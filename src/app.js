@@ -198,7 +198,8 @@ function setupBacktest(){
     const url=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="win-backtest-operacoes.csv";a.click();URL.revokeObjectURL(url);
   });
 }
-\nfunction init() {
+
+function init() {
   state.candles = makeDemoCandles();
   initMobileNavigation();
   setupBacktest();
