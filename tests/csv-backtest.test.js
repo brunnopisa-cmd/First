@@ -9,8 +9,9 @@ test("imports semicolon CSV with Brazilian decimal values",()=>{
  assert.equal(bars.length,35); assert.equal(bars[0].close,101);
 });
 test("rejects out-of-order timestamps",()=>{
- const rows=["timestamp,open,high,low,close","2026-01-01T09:02:00,100,102,99,101","2026-01-01T09:01:00,100,102,99,101"];\n for(let i=3;i<31;i++) rows.push(`2026-01-01T09:${String(i).padStart(2,"0")}:00,100,102,99,101`);
- const csv=rows.join("\\n");
+ const rows=["timestamp,open,high,low,close","2026-01-01T09:02:00,100,102,99,101","2026-01-01T09:01:00,100,102,99,101"];
+ for(let i=3;i<31;i++) rows.push(`2026-01-01T09:${String(i).padStart(2,"0")}:00,100,102,99,101`);
+ const csv=rows.join("\n");
  assert.throws(()=>parseCandlesCSV(csv),/ordem crescente/);
 });
 test("backtest is deterministic and keeps one-contract R$15 risk default",()=>{
