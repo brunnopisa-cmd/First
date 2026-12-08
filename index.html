@@ -22,7 +22,7 @@
       <nav class="side-nav">
         <a class="nav-item active" href="#overview"><span class="nav-icon">⌂</span> Visão geral</a>
         <a class="nav-item" href="#chart-panel"><span class="nav-icon">⌁</span> Mercado</a>
-        <a class="nav-item" href="#agents"><span class="nav-icon">◈</span> Especialistas</a>
+        <a class="nav-item" href="#backtest"><span class="nav-icon">▥</span> Backtest</a>\n        <a class="nav-item" href="#agents"><span class="nav-icon">◈</span> Especialistas</a>
         <a class="nav-item" href="#risk"><span class="nav-icon">⛨</span> Gestão de risco</a>
         <a class="nav-item" href="#journal"><span class="nav-icon">▤</span> Diário</a>
       </nav>
@@ -98,6 +98,21 @@
             </div>
             <div class="decision-foot"><span class="shield-mini">⛨</span><span>O veto de risco prevalece sobre qualquer sinal.</span></div>
           </section>
+        </section>
+
+        <section class="panel backtest-panel" id="backtest">
+          <div class="panel-heading"><div><div class="section-kicker">03 / LABORATÓRIO QUANTITATIVO</div><h2>Backtest histórico do WIN</h2><p>Importe seu CSV. O processamento acontece neste navegador; o arquivo não é enviado.</p></div><span class="lock-chip">SEM ORDENS</span></div>
+          <div class="backtest-content">
+            <div class="csv-import-row"><label class="csv-file-label" for="csv-file">Selecionar histórico CSV</label><input id="csv-file" type="file" accept=".csv,text/csv"><span id="csv-filename">Nenhum arquivo selecionado</span><button id="run-backtest" class="primary-button" type="button" disabled>Executar backtest</button></div>
+            <div class="backtest-settings"><label>Taxa por lado (R$)<input id="bt-fee" type="number" min="0" step="0.01" value="0"></label><label>Slippage por lado (pontos)<input id="bt-slip" type="number" min="0" step="1" value="0"></label><label>Stop máximo (pontos)<input id="bt-stop" type="number" min="1" max="200" value="50"></label><div class="bt-fixed">1 contrato · R$ 0,20/ponto · limite diário R$ 15</div></div>
+            <p class="bt-help">Colunas aceitas: timestamp/date, open, high, low, close. Aceita separador vírgula ou ponto e vírgula. Use dados do mesmo vencimento. Informe custos reais antes de confiar no resultado.</p>
+            <div id="backtest-status" class="backtest-status" role="status">Aguardando arquivo histórico.</div>
+            <div id="backtest-results" hidden>
+              <div class="bt-metrics"><div><small>OPERAÇÕES</small><b id="bt-trades">—</b></div><div><small>TAXA DE ACERTO</small><b id="bt-winrate">—</b></div><div><small>RESULTADO LÍQUIDO</small><b id="bt-net">—</b></div><div><small>FATOR DE LUCRO</small><b id="bt-pf">—</b></div></div>
+              <div class="bt-table-wrap"><table><thead><tr><th>ENTRADA</th><th>LADO</th><th>PREÇO</th><th>SAÍDA</th><th>RESULTADO</th><th>MOTIVO</th></tr></thead><tbody id="bt-trade-rows"></tbody></table></div>
+              <button id="export-backtest" class="secondary-button" type="button">↓ Exportar operações CSV</button>
+            </div>
+          </div>
         </section>
 
         <section class="panel specialists-panel" id="agents">
