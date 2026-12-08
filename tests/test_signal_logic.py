@@ -37,7 +37,7 @@ def test_no_signal_when_technical_stop_exceeds_maximum_distance():
                Candle(103, 120, 100, 119)]
     result = evaluate_signal(candles, [99, 100, 101, 102, 103],
                              [98, 99, 100, 101, 102], [50, 53, 56, 58, 60],
-                             SignalConfig(3, 4, 1, 49))
+                             SignalConfig(3, 4, 1, 39))
     assert result.direction is None
 
 
