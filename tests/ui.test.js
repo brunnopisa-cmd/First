@@ -21,10 +21,10 @@ test("mobile-first layout gives the market chart a dedicated primary stage", () 
   assert.match(css, /@media\s*\(max-width:\s*760px\)/);
 });
 
-test("critical risk and demo-only status remain visible and understandable", () => {
+test("critical risk and missing market-data source remain visible and understandable", () => {
   assert.match(html, /R\$\s*15,00/);
-  assert.match(html, /DADOS SINTÉTICOS|DADOS DE DEMONSTRAÇÃO/);
-  assert.match(html, /Nenhuma ordem será enviada|Nenhuma ordem é transmitida/);
+  assert.match(html, /FONTE DE DADOS/);\n  assert.match(html, /Sem conexão ao Profit ou feed ao vivo/);
+  assert.match(html, /Nenhuma ordem será enviada|Nenhuma ordem é transmitida/);\n  assert.match(html, /HISTÓRICO CSV · NÃO É TEMPO REAL/);
   assert.match(html, /id="daily-loss"/);
   assert.match(html, /id="risk-percent"/);
 });
