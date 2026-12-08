@@ -50,7 +50,7 @@
 
         <section class="notice" role="status">
           <span class="notice-mark">!</span>
-          <div><strong>DADOS DE DEMONSTRAÇÃO</strong><p>O Profit Pro não está conectado. Preços, candles e resultados são sintéticos e não representam o mercado em tempo real.</p></div>
+          <div><strong>FONTE DE DADOS</strong><p>Sem conexão ao Profit ou feed ao vivo. Importe o histórico OHLC do WIN para alimentar o gráfico, a equipe de análise e o backtest. Nenhuma ordem é enviada.</p></div>
           <button id="dismiss-notice" type="button" aria-label="Fechar aviso">×</button>
         </section>
 
@@ -61,9 +61,9 @@
             <div class="summary-bottom"><span class="muted">Mini-índice futuro</span><span class="tag tag-blue">DEMO</span></div>
           </article>
           <article class="summary-card">
-            <div class="summary-top"><span>ÚLTIMO PREÇO SIMULADO</span><span class="tiny-icon">◉</span></div>
+            <div class="summary-top"><span>ÚLTIMO FECHAMENTO IMPORTADO</span><span class="tiny-icon">◉</span></div>
             <div class="summary-value" id="last-price">—</div>
-            <div class="summary-bottom"><span class="muted">Sem feed de mercado</span><span class="tag">SINTÉTICO</span></div>
+            <div class="summary-bottom"><span class="muted">Histórico local</span><span class="tag">HISTÓRICO</span></div>
           </article>
           <article class="summary-card">
             <div class="summary-top"><span>LEITURA DO SISTEMA</span><span class="tiny-icon">⌁</span></div>
@@ -80,17 +80,17 @@
         <section class="market-layout">
           <section class="panel market-stage" id="chart-panel">
             <div class="panel-heading chart-heading">
-              <div><div class="section-kicker">01 / LEITURA TÉCNICA</div><h2>Mercado em observação</h2><p>WIN · série sintética para demonstração</p></div>
+              <div><div class="section-kicker">01 / LEITURA TÉCNICA</div><h2>Mercado em observação</h2><p>WIN · aguardando histórico importado</p></div>
               <div class="chart-controls"><div class="timeframe-switch" aria-label="Período do gráfico"><button class="timeframe active" type="button">1m</button><button class="timeframe" type="button">5m</button></div><span class="chart-market-status"><i></i> DEMO</span></div>
             </div>
             <div class="chart-meta"><span><i class="legend-up"></i> Alta</span><span><i class="legend-down"></i> Baixa</span><span class="chart-meta-right">EMA 9 <b class="ema-nine"></b> &nbsp; EMA 21 <b class="ema-twentyone"></b></span></div>
-            <div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de candles sintéticos demonstrativos"></canvas><div class="chart-overlay">SÉRIE SINTÉTICA · NÃO É COTAÇÃO</div></div>
-            <div class="chart-bottom"><span>Fonte: gerador local de demonstração</span><span id="chart-info">Atualizado nesta sessão</span></div>
+            <div class="chart-wrap"><canvas id="chart" aria-label="Gráfico de candles sintéticos demonstrativos"></canvas><div class="chart-overlay">HISTÓRICO CSV · NÃO É TEMPO REAL</div></div>
+            <div class="chart-bottom"><span>Fonte: CSV histórico importado</span><span id="chart-info">Atualizado nesta sessão</span></div>
           </section>
 
           <section class="panel decision-panel">
             <div class="panel-heading"><div><div class="section-kicker">02 / DECISÃO</div><h2>Leitura do sinal</h2><p>Filtros técnicos candidatos</p></div><span class="preview-chip">PREVIEW</span></div>
-            <div class="decision-content" id="signal-result"><div class="decision-symbol">⌁</div><div class="decision-state">Nenhum sinal validado</div><p>Execute a análise demonstrativa para avaliar a série sintética. Isso não é recomendação de operação.</p></div>
+            <div class="decision-content" id="signal-result"><div class="decision-symbol">⌁</div><div class="decision-state">Nenhum sinal validado</div><p>Importe candles históricos e execute a equipe quantitativa. Sem dados reais, não há sinal de mercado.</p></div>
             <div class="filter-list">
               <div><span>Tendência EMA</span><b id="trend">Aguardando</b></div>
               <div><span>Confirmação RSI</span><b id="rsi">Aguardando</b></div>
@@ -106,7 +106,7 @@
           <div class="backtest-content">
             <div class="csv-import-row"><label class="csv-file-label" for="csv-file">Selecionar histórico CSV</label><input id="csv-file" type="file" accept=".csv,text/csv"><span id="csv-filename">Nenhum arquivo selecionado</span><button id="run-backtest" class="primary-button" type="button" disabled>Executar backtest</button></div>
             <div class="backtest-settings"><label>Taxa por lado (R$)<input id="bt-fee" type="number" min="0" step="0.01" value="0"></label><label>Slippage por lado (pontos)<input id="bt-slip" type="number" min="0" step="1" value="0"></label><label>Stop máximo (pontos)<input id="bt-stop" type="number" min="1" max="200" value="50"></label><div class="bt-fixed">1 contrato · R$ 0,20/ponto · limite diário R$ 15</div></div>
-            <p class="bt-help">Colunas aceitas: timestamp/date, open, high, low, close. Aceita separador vírgula ou ponto e vírgula. Use dados do mesmo vencimento. Informe custos reais antes de confiar no resultado.</p>
+            <p class="bt-help">Colunas aceitas: timestamp/date, open, high, low, close. Aceita separador vírgula ou ponto e vírgula. Use dados do mesmo vencimento. A equipe usa EMA, RSI, rompimento, ATR e veto de risco. Informe custos reais no backtest.</p>
             <div id="backtest-status" class="backtest-status" role="status">Aguardando arquivo histórico.</div>
             <div id="backtest-results" hidden>
               <div class="bt-metrics"><div><small>OPERAÇÕES</small><b id="bt-trades">—</b></div><div><small>TAXA DE ACERTO</small><b id="bt-winrate">—</b></div><div><small>RESULTADO LÍQUIDO</small><b id="bt-net">—</b></div><div><small>FATOR DE LUCRO</small><b id="bt-pf">—</b></div></div>
