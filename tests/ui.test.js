@@ -25,7 +25,8 @@ test("critical risk and missing market-data source remain visible and understand
   assert.match(html, /R\$\s*15,00/);
   assert.match(html, /FONTE DE DADOS/);
   assert.match(html, /Sem conexão ao Profit ou feed ao vivo/);
-  assert.match(html, /Nenhuma ordem será enviada|Nenhuma ordem é transmitida/);\n  assert.match(html, /HISTÓRICO CSV · NÃO É TEMPO REAL/);
+  assert.match(html, /Nenhuma ordem será enviada|Nenhuma ordem é transmitida/);
+  assert.match(html, /HISTÓRICO CSV · NÃO É TEMPO REAL/);
   assert.match(html, /id="daily-loss"/);
   assert.match(html, /id="risk-percent"/);
 });
