@@ -1,4 +1,4 @@
-import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
+import { DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
 import { parseCandlesCSV, runCsvBacktest } from "./csv-backtest.js";
 import { evaluateAgentConsensus } from "./agent-desk.js";
 
@@ -7,18 +7,6 @@ const state = { candles: [], log: [], lastSignal: null };
 const fmtBRL = (value) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 const fmtPrice = (value) => value.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
 const timeNow = () => new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-
-function makeDemoCandles(count = 72) {
-  let close = 179500;
-  return Array.from({ length: count }, (_, i) => {
-    const drift = Math.sin(i / 8) * 22 + (Math.random() - 0.49) * 65;
-    const open = close;
-    close = Math.max(178800, Math.min(180400, open + drift));
-    const high = Math.max(open, close) + Math.random() * 28;
-    const low = Math.min(open, close) - Math.random() * 28;
-    return { time: i, open, high, low, close, volume: 100 + Math.random() * 800 };
-  });
-}
 
 function ema(values, period) {
   if (!values.length) return [];
@@ -114,17 +102,6 @@ function analyzeImportedHistory() {
     $("agent-report").textContent = error.message;
     addLog("Falha na análise da equipe", "VETO", error.message);
   }
-}
-function calculateRSI(values, period) {
-  if (values.length <= period) return 50;
-  let gain = 0, loss = 0;
-  for (let i = values.length - period; i < values.length; i++) {
-    const delta = values[i] - values[i - 1];
-    if (delta > 0) gain += delta; else loss -= delta;
-  }
-  if (loss === 0) return 100;
-  const rs = (gain / period) / (loss / period);
-  return 100 - 100 / (1 + rs);
 }
 function updateRiskMeter() {
   const loss = Math.max(0, Number($("daily-loss").value) || 0);
