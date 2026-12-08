@@ -1,5 +1,6 @@
 import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
 import { parseCandlesCSV, runCsvBacktest } from "./csv-backtest.js";
+import { evaluateAgentConsensus } from "./agent-desk.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { candles: [], log: [], lastSignal: null };
@@ -82,34 +83,37 @@ function renderLog() {
 }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char])); }
 
-function analyzeDemo() {
-  const candles = state.candles, closes = candles.map(c => c.close);
-  if (candles.length < 22) { addLog("Análise demo", "VETO", "Histórico insuficiente."); return; }
-  const e9 = ema(closes, 9), e21 = ema(closes, 21);
-  const latest = candles.at(-1), prev = candles.at(-2);
-  const direction = e9.at(-1) > e21.at(-1) ? "COMPRA" : "VENDA";
-  const trendOK = direction === "COMPRA" ? latest.close > e9.at(-1) : latest.close < e9.at(-1);
-  const breakout = direction === "COMPRA" ? latest.close > Math.max(...candles.slice(-7, -1).map(c => c.high)) : latest.close < Math.min(...candles.slice(-7, -1).map(c => c.low));
-  const rsiValue = calculateRSI(closes, 14);
-  const rsiOK = direction === "COMPRA" ? rsiValue >= 50 && rsiValue < 72 : rsiValue <= 50 && rsiValue > 28;
-  const stopBase = direction === "COMPRA" ? Math.min(...candles.slice(-5).map(c => c.low)) : Math.max(...candles.slice(-5).map(c => c.high));
-  const stopPoints = Math.ceil(Math.abs(latest.close - stopBase)) || 1;
-  const stopCap = Number($("stop-cap").value) || 50, dailyLoss = Math.max(0, Number($("daily-loss").value) || 0);
-  const risk = evaluateSignalRisk({ stopPoints, maxStopPoints: stopCap, dataFresh: true, contracts: 1, dailyRiskLimitBRL: DEFAULT_DAILY_RISK_LIMIT_BRL, dailyLossBRL: dailyLoss });
-  const candidate = trendOK && breakout && rsiOK;
-  const approved = candidate && risk.allowed;
-  $("signal-state").textContent = approved ? direction : "SEM SINAL";
-  $("signal-state").style.color = approved ? (direction === "COMPRA" ? "var(--mint)" : "var(--red)") : "var(--text)";
-  $("trend").textContent = trendOK ? "Confirmada" : "Sem confirmação";
-  $("trend").style.color = trendOK ? "var(--mint)" : "var(--muted)";
-  $("rsi").textContent = `${rsiValue.toFixed(1)} · ${rsiOK ? "OK" : "Não confirmado"}`;
-  $("stop").textContent = `${stopPoints} pts`;
-  $("gross-risk").textContent = fmtBRL(risk.grossRiskBRL ?? 0);
-  $("signal-result").innerHTML = approved
-    ? `<div class="signal-symbol" style="color:${direction === "COMPRA" ? "var(--mint)" : "var(--red)"}">${direction === "COMPRA" ? "↗" : "↘"}</div><h3 style="color:${direction === "COMPRA" ? "var(--mint)" : "var(--red)"}">${direction} · DEMO</h3><p>Condições técnicas candidatas satisfeitas na série sintética. Não é sinal de mercado real.</p>`
-    : `<div class="signal-symbol">⛨</div><h3>${candidate ? "VETO DE RISCO" : "SEM CONFLUÊNCIA"}</h3><p>${candidate ? risk.reason : "Filtros de tendência, rompimento e RSI não convergiram. Não gerar sinal."} · Série demonstrativa.</p>`;
-  state.lastSignal = { direction, approved, stopPoints, risk };
-  addLog("Análise demonstrativa", approved ? "DEMO" : "VETO", approved ? `${direction} candidato; stop ${stopPoints} pts; risco bruto ${fmtBRL(risk.grossRiskBRL)}` : candidate ? risk.reason : "Filtros técnicos não convergiram.");
+function analyzeImportedHistory() {
+  if (!importedBars || importedBars.length < 30) {
+    $("backtest-status").textContent = "Importe primeiro um CSV histórico com pelo menos 30 candles para ativar a equipe.";
+    document.querySelector("#backtest").scrollIntoView({ behavior: "smooth", block: "start" });
+    return;
+  }
+  try {
+    const result = evaluateAgentConsensus(importedBars, { dailyLossBRL: Number($("daily-loss").value) || 0 });
+    const labels = { BUY: "COMPRA", SELL: "VENDA", WAIT: "AGUARDAR", VETO: "VETO DE RISCO" };
+    $("signal-state").textContent = labels[result.decision];
+    $("signal-state").style.color = result.decision === "BUY" ? "var(--mint)" : result.decision === "SELL" ? "var(--red)" : "var(--amber)";
+    $("trend").textContent = result.agents.find(agent => agent.id === "trend").vote;
+    $("rsi").textContent = result.metrics.rsi.toFixed(1);
+    $("stop").textContent = `${result.metrics.stopPoints} pts`;
+    $("gross-risk").textContent = fmtBRL(result.metrics.projectedRiskBRL);
+    $("signal-result").innerHTML = `<div class="decision-symbol">${result.decision === "BUY" ? "↗" : result.decision === "SELL" ? "↘" : "⛨"}</div><div class="decision-state">${labels[result.decision]}</div><p>${escapeHtml(result.reason)}</p>`;
+    const voteLabels = { BUY: "COMPRA", SELL: "VENDA", NEUTRAL: "NEUTRO", VETO: "VETO" };
+    for (const agent of result.agents) {
+      const card = document.querySelector(`[data-agent-id="${agent.id}"] .specialist-state`);
+      if (card) {
+        card.textContent = voteLabels[agent.vote];
+        card.classList.toggle("specialist-safe", agent.vote === "VETO");
+      }
+    }
+    $("agent-report").innerHTML = `<div class="agent-report-head"><strong>Consenso: ${labels[result.decision]}</strong><span>${result.metrics.buys} compra · ${result.metrics.sells} venda</span></div><p>${escapeHtml(result.reason)}</p><ul>${result.agents.map(agent => `<li><b>${escapeHtml(agent.name)} — ${voteLabels[agent.vote]}</b><span>${escapeHtml(agent.detail)}</span></li>`).join("")}</ul><small>Base: ${importedBars.length} candles importados · último fechamento ${fmtPrice(result.metrics.close)} · limite diário R$15</small>`;
+    state.lastSignal = result;
+    addLog("Consenso da equipe", result.decision === "VETO" ? "VETO" : result.decision, result.reason);
+  } catch (error) {
+    $("agent-report").textContent = error.message;
+    addLog("Falha na análise da equipe", "VETO", error.message);
+  }
 }
 function calculateRSI(values, period) {
   if (values.length <= period) return 50;
@@ -172,7 +176,7 @@ function setupBacktest(){
     $("csv-filename").textContent=file?file.name:"Nenhum arquivo selecionado";
     $("backtest-results").hidden=true;
     if(!file)return;
-    try{const text=await file.text(); importedBars=parseCandlesCSV(text); run.disabled=false; $("backtest-status").textContent=`${importedBars.length} candles carregados. Pronto para calcular.`; addLog("CSV histórico importado","OK",`${importedBars.length} candles · ${file.name}`);}
+    try{const text=await file.text(); importedBars=parseCandlesCSV(text); run.disabled=false; state.candles=importedBars.slice(-72); drawChart(); $("last-price").textContent=fmtPrice(importedBars.at(-1).close); $("chart-info").textContent=`${importedBars.length} candles · histórico importado`; $("backtest-status").textContent=`${importedBars.length} candles carregados. Equipe e backtest liberados.`; $("agent-report").innerHTML="<strong>Histórico carregado</strong><p>Execute Analisar histórico carregado para obter o consenso dos especialistas.</p>"; addLog("CSV histórico importado","OK",`${importedBars.length} candles · ${file.name}`);}
     catch(error){$("backtest-status").textContent=error.message; addLog("Falha na importação","VETO",error.message);}
   });
   run.addEventListener("click",()=>{
@@ -200,7 +204,7 @@ function setupBacktest(){
 }
 
 function init() {
-  state.candles = makeDemoCandles();
+  state.candles = [];
   initMobileNavigation();
   setupBacktest();
   $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
