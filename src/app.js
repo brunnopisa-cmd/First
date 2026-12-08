@@ -200,7 +200,8 @@ function setupBacktest(){
 }
 \nfunction init() {
   state.candles = makeDemoCandles();
-  initMobileNavigation();\n  setupBacktest();
+  initMobileNavigation();
+  setupBacktest();
   $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
   drawChart(); window.addEventListener("resize", drawChart);
   $("analyze").addEventListener("click", analyzeDemo);
