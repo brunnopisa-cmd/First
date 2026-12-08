@@ -209,7 +209,7 @@ function init() {
   setupBacktest();
   $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
   drawChart(); window.addEventListener("resize", drawChart);
-  $("analyze").addEventListener("click", analyzeDemo);
+  $("analyze").addEventListener("click", analyzeImportedHistory);
   $("daily-loss").addEventListener("input", updateRiskMeter);
   $("stop-cap").addEventListener("change", () => addLog("Parâmetro alterado", "DEMO", `Stop técnico máximo: ${$("stop-cap").value} pts`));
   $("export-log").addEventListener("click", exportCSV);
