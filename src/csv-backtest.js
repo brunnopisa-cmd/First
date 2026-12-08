@@ -22,13 +22,13 @@ export function parseCandlesCSV(csv) {
   const lines=String(csv).replace(/^\uFEFF/,"").split(/\r?\n/).filter(line=>line.trim());
   if(lines.length<31) throw new Error("O arquivo precisa ter cabeçalho e pelo menos 30 candles.");
   const first=lines[0], delimiter=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
-  const headers=splitLine(first,delimiter).map(x=>x.toLowerCase().replace(/^﻿/,"").trim());
+  const headers=splitLine(first,delimiter).map(x=>x.toLowerCase().normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").replace(/^﻿/,"").trim());
   const find=(names)=>headers.findIndex(h=>names.includes(h));
-  const ti=find(["timestamp","datetime","date","time","data","data/hora"]);
-  const oi=find(["open","abertura"]), hi=find(["high","maxima","máxima"]), li=find(["low","minima","mínima"]), ci=find(["close","fechamento"]);
+  const ti=find(["timestamp","datetime","date","data","data/hora"]);\n  const timeIdx=find(["hora","horario","time"]);
+  const oi=find(["open","abertura"]), hi=find(["high","maxima"]), li=find(["low","minima"]), ci=find(["close","fechamento"]);
   if([ti,oi,hi,li,ci].some(i=>i<0)) throw new Error("Cabeçalho não reconhecido. Use timestamp, open, high, low, close.");
   const bars=lines.slice(1).map((line,index)=>{
-    const c=splitLine(line,delimiter), time=c[ti], ts=parseTime(time);
+    const c=splitLine(line,delimiter), time=timeIdx>=0&&timeIdx!==ti?`${c[ti]} ${c[timeIdx]}`:c[ti], ts=parseTime(time);
     const bar={time,ts,open:numberValue(c[oi]),high:numberValue(c[hi]),low:numberValue(c[li]),close:numberValue(c[ci])};
     if(!Number.isFinite(ts)||![bar.open,bar.high,bar.low,bar.close].every(Number.isFinite)) throw new Error(`Linha ${index+2}: data ou OHLC inválido.`);
     if(Math.min(bar.open,bar.high,bar.low,bar.close)<=0||bar.high<Math.max(bar.open,bar.close,bar.low)||bar.low>Math.min(bar.open,bar.close,bar.high)) throw new Error(`Linha ${index+2}: OHLC inconsistente.`);
