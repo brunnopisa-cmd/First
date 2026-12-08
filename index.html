@@ -45,7 +45,7 @@
       <div class="page-content">
         <section class="welcome-row">
           <div><div class="eyebrow">CENTRAL DE OPERAÇÕES <span> / 01</span></div><h1>Bom dia. Vamos ler o mercado.</h1><p>Uma visão objetiva para analisar antes de tomar qualquer decisão.</p></div>
-          <button id="analyze" class="primary-button" type="button"><span>✦</span> Rodar análise demonstrativa</button>
+          <button id="analyze" class="primary-button" type="button"><span>✦</span> Analisar histórico carregado</button>
         </section>
 
         <section class="notice" role="status">
@@ -117,17 +117,18 @@
         </section>
 
         <section class="panel specialists-panel" id="agents">
-          <div class="panel-heading"><div><div class="section-kicker">03 / MESA DE ANÁLISE</div><h2>Especialistas</h2><p>Áreas previstas para avaliação independente · não são agentes ativos nesta versão</p></div><span class="count-chip">08 PERFIS</span></div>
+          <div class="panel-heading"><div><div class="section-kicker">03 / MESA DE ANÁLISE</div><h2>Equipe de análise</h2><p>5 módulos quantitativos executados sobre os candles importados; sem conexão ao vivo</p></div><span class="count-chip">05 ATIVOS</span></div>
           <div class="specialists-grid">
-            <article class="specialist"><span class="specialist-icon icon-cyan">⌁</span><span class="specialist-copy"><b>Estrutura / Dow</b><small>Price action</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-violet">◫</span><span class="specialist-copy"><b>Volume & fluxo</b><small>Atividade</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-teal">◈</span><span class="specialist-copy"><b>Contexto macro</b><small>Cenário externo</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-orange">⌖</span><span class="specialist-copy"><b>Volatilidade</b><small>Regime de mercado</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-red">⛨</span><span class="specialist-copy"><b>Risk manager</b><small>Veto de risco</small></span><span class="specialist-state specialist-safe">BARREIRA</span></article>
-            <article class="specialist"><span class="specialist-icon icon-green">⌘</span><span class="specialist-copy"><b>Adversarial</b><small>Busca de falhas</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-gold">✎</span><span class="specialist-copy"><b>Auditoria</b><small>Rastreabilidade</small></span><span class="specialist-state">INATIVO</span></article>
-            <article class="specialist"><span class="specialist-icon icon-slate">✦</span><span class="specialist-copy"><b>Orquestrador</b><small>Síntese da equipe</small></span><span class="specialist-state">INATIVO</span></article>
+            <article class="specialist" data-agent-id="structure"><span class="specialist-icon icon-cyan">⌁</span><span class="specialist-copy"><b>Estrutura / rompimento</b><small>Price action</small></span><span class="specialist-state">AGUARDANDO</span></article>
+            <article class="specialist" data-agent-id="trend"><span class="specialist-icon icon-violet">◫</span><span class="specialist-copy"><b>Tendência EMA 9/21</b><small>Direção e inclinação</small></span><span class="specialist-state">AGUARDANDO</span></article>
+            <article class="specialist" data-agent-id="momentum"><span class="specialist-icon icon-teal">◈</span><span class="specialist-copy"><b>Momentum RSI 14</b><small>Força do movimento</small></span><span class="specialist-state">AGUARDANDO</span></article>
+            <article class="specialist" data-agent-id="volatility"><span class="specialist-icon icon-orange">⌖</span><span class="specialist-copy"><b>Volatilidade ATR 14</b><small>Regime de mercado</small></span><span class="specialist-state">AGUARDANDO</span></article>
+            <article class="specialist" data-agent-id="risk"><span class="specialist-icon icon-red">⛨</span><span class="specialist-copy"><b>Risk manager</b><small>Veto de risco R$15/dia</small></span><span class="specialist-state specialist-safe">BARREIRA</span></article>
+            <article class="specialist"><span class="specialist-icon icon-green">⌘</span><span class="specialist-copy"><b>Adversarial</b><small>Próxima etapa</small></span><span class="specialist-state">PENDENTE</span></article>
+            <article class="specialist"><span class="specialist-icon icon-gold">✎</span><span class="specialist-copy"><b>Auditoria</b><small>Próxima etapa</small></span><span class="specialist-state">PENDENTE</span></article>
+            <article class="specialist"><span class="specialist-icon icon-slate">✦</span><span class="specialist-copy"><b>Orquestrador</b><small>Consenso quantitativo</small></span><span class="specialist-state">ATIVO</span></article>
           </div>
+          <div id="agent-report" class="agent-report" aria-live="polite"><strong>Equipe aguardando histórico</strong><p>Importe candles reais no módulo de backtest e execute a análise para receber os votos dos especialistas.</p></div>
         </section>
 
         <section class="lower-layout">
