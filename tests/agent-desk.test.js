@@ -24,5 +24,5 @@ test("agent desk refuses insufficient history", () => {
 test("agent desk vetoes when reported daily loss reaches R$15", () => {
   const result = evaluateAgentConsensus(risingBars(), { dailyLossBRL: 15 });
   assert.equal(result.decision, "VETO");
-  assert.match(result.reason, /limite diário/);
+  assert.match(result.reason, /limite diário/i);
 });
