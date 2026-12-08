@@ -1,4 +1,4 @@
-import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";
+import { evaluateSignalRisk, DEFAULT_DAILY_RISK_LIMIT_BRL } from "./risk.js";\nimport { parseCandlesCSV, runCsvBacktest } from "./csv-backtest.js";
 
 const $ = (id) => document.getElementById(id);
 const state = { candles: [], log: [], lastSignal: null };
@@ -162,9 +162,44 @@ function initMobileNavigation() {
   }
 }
 
-function init() {
+
+let importedBars = null, lastBacktest = null;
+function setupBacktest(){
+  const fileInput=$("csv-file"), run=$("run-backtest");
+  fileInput.addEventListener("change",async()=>{
+    const file=fileInput.files?.[0]; importedBars=null; lastBacktest=null; run.disabled=true;
+    $("csv-filename").textContent=file?file.name:"Nenhum arquivo selecionado";
+    $("backtest-results").hidden=true;
+    if(!file)return;
+    try{const text=await file.text(); importedBars=parseCandlesCSV(text); run.disabled=false; $("backtest-status").textContent=`${importedBars.length} candles carregados. Pronto para calcular.`; addLog("CSV histórico importado","OK",`${importedBars.length} candles · ${file.name}`);}
+    catch(error){$("backtest-status").textContent=error.message; addLog("Falha na importação","VETO",error.message);}
+  });
+  run.addEventListener("click",()=>{
+    if(!importedBars)return;
+    try{
+      lastBacktest=runCsvBacktest(importedBars,{feePerSide:Number($("bt-fee").value),slippagePoints:Number($("bt-slip").value),maxStopPoints:Number($("bt-stop").value)});
+      const s=lastBacktest.summary;
+      $("bt-trades").textContent=s.trades;
+      $("bt-winrate").textContent=`${s.winRate.toFixed(1)}%`;
+      $("bt-net").textContent=fmtBRL(s.net);
+      $("bt-net").style.color=s.net>=0?"var(--mint)":"var(--red)";
+      $("bt-pf").textContent=s.profitFactor===null?"—":s.profitFactor.toFixed(2);
+      $("bt-trade-rows").innerHTML=lastBacktest.trades.map(t=>`<tr><td>${escapeHtml(t.entryTime)}</td><td>${t.direction}</td><td>${fmtPrice(t.entry)}</td><td>${escapeHtml(t.exitTime)}</td><td class="${t.pnl>=0?"bt-positive":"bt-negative"}">${fmtBRL(t.pnl)}</td><td>${t.reason}</td></tr>`).join("")||'<tr><td colspan="6">Nenhuma operação gerada pelas regras nesta amostra.</td></tr>';
+      $("backtest-results").hidden=false;
+      $("backtest-status").textContent=`Concluído · ${s.bars} candles · ${s.trades} operações · custos por lado ${fmtBRL(s.fees)} · slippage ${s.slippage} pts. ${s.model}`;
+      addLog("Backtest histórico","OK",`${s.trades} operações; líquido ${fmtBRL(s.net)}`);
+    }catch(error){$("backtest-status").textContent=error.message;addLog("Falha no backtest","VETO",error.message);}
+  });
+  $("export-backtest").addEventListener("click",()=>{
+    if(!lastBacktest)return;
+    const rows=[["Sinal","Entrada","Lado","Preço entrada","Stop","Alvo","Saída","Preço saída","P&L BRL","Motivo"],...lastBacktest.trades.map(t=>[t.signalTime,t.entryTime,t.direction,t.entry,t.stop,t.target,t.exitTime,t.exit,t.pnl,t.reason])];
+    const csv=rows.map(r=>r.map(v=>`"${String(v).replaceAll('"','""')}"`).join(";")).join("\\r\\n");
+    const url=URL.createObjectURL(new Blob(["\\ufeff"+csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="win-backtest-operacoes.csv";a.click();URL.revokeObjectURL(url);
+  });
+}
+\nfunction init() {
   state.candles = makeDemoCandles();
-  initMobileNavigation();
+  initMobileNavigation();\n  setupBacktest();
   $("last-price").textContent = fmtPrice(state.candles.at(-1).close);
   drawChart(); window.addEventListener("resize", drawChart);
   $("analyze").addEventListener("click", analyzeDemo);
