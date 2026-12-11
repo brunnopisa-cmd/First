@@ -37,3 +37,9 @@ O motor está em `src/backtest_engine.py` e expõe `load_bars`, `BacktestConfig`
 ## Segurança
 
 A versão permanece em simulação e pesquisa. Não adicionar envio automático de ordens, chaves, senhas ou tokens ao repositório. Qualquer futura integração de execução exige decisão explícita, revisão independente e barreiras de risco adicionais.
+
+---
+
+## LN BTC BOT V3 DEV (projeto separado)
+
+A documentação inicial da reconstrução do bot BTC está em [`ln-btc-bot/`](ln-btc-bot/README.md). Ela registra o estado de pesquisa conhecido e a arquitetura/segurança planejadas. **Ainda não é uma réplica executável**: os fontes originais precisam ser revisados e importados do PC remoto quando ele estiver online. O bot BTC permanece separado deste app WIN.
