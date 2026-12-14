@@ -25,4 +25,6 @@ jobs:
       - name: Install test runner
         run: python -m pip install pytest
       - name: Python tests
+        env:
+          PYTHONPATH: ln-btc-bot
         run: python -m pytest -q
