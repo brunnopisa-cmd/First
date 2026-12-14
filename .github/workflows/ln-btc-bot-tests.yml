@@ -1,0 +1,23 @@
+name: LN BTC Bot PAPER tests
+on:
+  push:
+    paths:
+      - "ln-btc-bot/**"
+      - ".github/workflows/ln-btc-bot-tests.yml"
+  pull_request:
+    paths:
+      - "ln-btc-bot/**"
+      - ".github/workflows/ln-btc-bot-tests.yml"
+jobs:
+  unit-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ln-btc-bot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run PAPER engine tests
+        run: python -m unittest discover -s tests -v
