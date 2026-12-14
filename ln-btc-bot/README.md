@@ -1,37 +1,46 @@
 # LN BTC BOT V3 DEV — reconstrução controlada
 
-> Estado: **base documental inicial; ainda não é réplica executável do bot original**. Os arquivos-fonte integrais do PC remoto não foram acessados nesta etapa. Quando o computador estiver online, comparar esta base com o projeto original e importar somente após revisão.
+> Estado: **núcleo inicial PAPER implementado**; não é ainda a réplica do bot original do PC nem está conectado à LN Markets.
 
 Esta pasta é independente do **WIN Trading Desk** existente na raiz do repositório.
 
-## Objetivo
+## Núcleo executável inicial
 
-Organizar a reconstrução do bot de pesquisa/simulação para BTC, mantendo a interface e o motor de negociação separados. Prioridade inicial: PAPER/simulação, rastreabilidade, validação de estratégias e controles de risco. Não há autorização para ordens reais.
+- Módulo Python: `ln_btc_bot/paper_engine.py`
+- Sinal candidato: filtro de tendência EMA20/EMA50 e rompimento do intervalo das 3 candles fechadas anteriores.
+- Simulação de posição LONG/SHORT com margem e alavancagem ajustáveis.
+- Stop-loss e take-profit; estimação simples de taxas; PnL realizado e trava por perda diária.
+- Snapshot de estado para integração futura com painel.
+- Testes unitários adicionados em `tests/test_paper_engine.py`.
 
-## O que sabemos do trabalho anterior (registro resumido)
+**O sinal é apenas uma hipótese de pesquisa. Não está validado como lucrativo.** A estratégia mais completa (hierarquia de fractais/tempos maiores, recuos e consolidação, regimes de mercado) precisa de implementação e backtest dedicado.
 
-- O bot foi reportado como ONLINE em modo PAPER; houve registro de uma posição simulada SHORT.
-- Testes reportados anteriormente: 28 aprovados (precisam ser reproduzidos a partir dos arquivos originais).
-- Pesquisa histórica usou candles BTCUSDT Futures públicos da Binance Vision como proxy, de 2020-01 a 2026-11: 727.488 candles de 5 minutos e 7.578 registros de funding reportados.
-- A proxy BTCUSDT não é idêntica ao BTCUSD inverse da LN Markets; preço, funding, taxas e liquidação precisam de modelagem e confirmação.
-- Estudo exploratório anterior não encontrou robustez suficiente para promover a estratégia short-only; hipótese de filtro diário EMA20/EMA50 apresentou resultados variáveis entre anos. Não deve ser interpretada como estratégia validada.
+## Executar testes
 
-## Etapas
+No terminal, dentro desta pasta:
+```bash
+python -m unittest discover -s tests -v
+```
 
-1. Receber acesso ao PC remoto online e revisar os arquivos originais, dependências, configuração e logs, sem copiar segredos.
-2. Comparar a estrutura original com esta pasta e fazer importação fiel em commits revisáveis.
-3. Reproduzir os testes existentes e corrigir regressões.
-4. Organizar o backtest: custos, funding, preço de marcação, stop, take profit, alavancagem, margem e liquidação.
-5. Realizar validação walk-forward e fora da amostra, registrando drawdown, exposição e sensibilidade.
-6. Conectar uma interface responsiva apenas à API/backend seguro. GitHub Pages, isoladamente, não mantém um bot Python em execução contínua.
+O workflow GitHub Actions também executa esses testes.
 
-## Como executar
+## Limitações atuais
 
-Ainda não há runner ou painel funcional nesta pasta. Não instalar nem executar como bot até importar e revisar o código real.
+- Não conectado à API, websocket ou conta LN Markets.
+- Nenhuma ordem real pode ser enviada por este módulo.
+- Simulação usa PnL linear sobre preço; não modela corretamente contratos inverse BTCUSD, funding, liquidação, slippage, sequência intrabar ou regras de execução LN Markets.
+- O bot original do PC remoto ainda precisa ser acessado para revisão e importação fiel.
+- O front-end GitHub Pages não executa backend Python continuamente.
+
+## Registro histórico do trabalho anterior
+
+- Foi reportado anteriormente modo PAPER ONLINE e uma posição simulada SHORT; esse status não foi revalidado nesta reconstrução.
+- Foram reportados 28 testes aprovados no projeto local; não reproduzidos nesta base.
+- Pesquisa anterior usou candles BTCUSDT Futures Binance Vision como proxy, 2020-01 a 2026-11: 727.488 candles de 5m e 7.578 registros funding reportados. A proxy não é equivalente ao LN Markets BTCUSD inverse.
+- A hipótese short-only exploratória apresentou desempenho variável por ano e não foi promovida.
 
 ## Segurança
 
-- PAPER como padrão.
-- Não colocar API keys, tokens, senhas, `.env` ou credenciais no Git.
-- Não habilitar roteamento de ordens reais nesta reconstrução.
-- Resultados de backtest são pesquisa e não garantia de lucro.
+- PAPER por padrão; ordens reais desabilitadas.
+- Não versionar API keys, tokens, senhas, `.env` ou credenciais.
+- Backtests são pesquisa, não garantia de retorno.
