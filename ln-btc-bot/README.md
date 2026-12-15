@@ -1,19 +1,19 @@
 # LN BTC BOT V3 DEV — reconstrução controlada
 
-> Estado: **núcleo inicial PAPER implementado**; não é ainda a réplica do bot original do PC nem está conectado à LN Markets.
+> Estado: **núcleo PAPER e agente Q-Learning experimental implementados**; ainda não é a réplica do bot original do PC nem está conectado à LN Markets.
 
 Esta pasta é independente do **WIN Trading Desk** existente na raiz do repositório.
 
-## Núcleo executável inicial
+## Núcleo executável
 
-- Módulo Python: `ln_btc_bot/paper_engine.py`
-- Sinal candidato: filtro de tendência EMA20/EMA50 e rompimento do intervalo das 3 candles fechadas anteriores.
-- Simulação de posição LONG/SHORT com margem e alavancagem ajustáveis.
-- Stop-loss e take-profit; estimação simples de taxas; PnL realizado e trava por perda diária.
-- Snapshot de estado para integração futura com painel.
-- Testes unitários adicionados em `tests/test_paper_engine.py`.
+- Motor PAPER: `ln_btc_bot/paper_engine.py`.
+- Sinal baseline: tendência EMA20/EMA50 e rompimento do intervalo das 3 candles fechadas anteriores.
+- Simulação de posição LONG/SHORT com margem e alavancagem ajustáveis, SL/TP, taxas estimadas, PnL e trava diária.
+- **Agente experimental Q-Learning:** `ln_btc_bot/q_learning.py`; escolhe exposição SHORT/FLAT/LONG em candles fechados, aprende com retorno líquido simplificado e permite avaliação cronológica fora da amostra.
+- Protocolo e limitações do agente: `docs/q-learning.md`.
+- Testes: `tests/test_paper_engine.py` e `tests/test_q_learning.py`.
 
-**O sinal é apenas uma hipótese de pesquisa. Não está validado como lucrativo.** A estratégia mais completa (hierarquia de fractais/tempos maiores, recuos e consolidação, regimes de mercado) precisa de implementação e backtest dedicado.
+**Q-Learning ainda não foi validado como lucrativo nem conectado ao fluxo contínuo de mercado.** É uma camada de pesquisa separada, não substitui o motor de execução. A estratégia mais completa (hierarquia de fractais/tempos maiores, recuos, consolidação e regimes de mercado) ainda exige implementação e backtest dedicado.
 
 ## Executar testes
 
@@ -27,8 +27,10 @@ O workflow GitHub Actions também executa esses testes.
 ## Limitações atuais
 
 - Não conectado à API, websocket ou conta LN Markets.
-- Nenhuma ordem real pode ser enviada por este módulo.
-- Simulação usa PnL linear sobre preço; não modela corretamente contratos inverse BTCUSD, funding, liquidação, slippage, sequência intrabar ou regras de execução LN Markets.
+- Nenhuma ordem real pode ser enviada por estes módulos.
+- PnL simplificado; ainda não modela corretamente contratos inverse BTCUSD, funding, spread, slippage, liquidação ou sequência intrabar.
+- O Q-Learning depende de candles históricos fornecidos pelo chamador; não coleta dados nem opera continuamente.
+- O agente usa taxa estimada de 0,06% por lado e alavancagem 1x por padrão. Não interpretar resultados sem custos reais e benchmark equivalente.
 - O bot original do PC remoto ainda precisa ser acessado para revisão e importação fiel.
 - O front-end GitHub Pages não executa backend Python continuamente.
 
