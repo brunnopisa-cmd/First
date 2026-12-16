@@ -6,6 +6,7 @@ unless an explicit open_market_trade() call is made by the execution manager.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+import math
 from typing import Any, Literal
 from uuid import uuid4
 
@@ -120,10 +121,20 @@ class LNMarketsGateway:
             raise ValueError("side must be 'long' or 'short'")
         if isinstance(margin_sats, bool) or not isinstance(margin_sats, int) or margin_sats < 1:
             raise ValueError("margin_sats must be a positive integer")
-        if not 10 <= leverage <= 50:
-            raise ValueError("leverage must be between 10x and 50x")
-        if stoploss_price <= 0 or takeprofit_price <= 0:
-            raise ValueError("stop-loss and take-profit prices must be positive")
+        if not isinstance(leverage, (int, float)) or isinstance(leverage, bool) or not math.isfinite(leverage) or not 10 <= leverage <= 50:
+            raise ValueError("leverage must be finite and between 10x and 50x")
+        if not all(
+            isinstance(value, (int, float))
+            and not isinstance(value, bool)
+            and math.isfinite(value)
+            and value > 0
+            for value in (stoploss_price, takeprofit_price)
+        ):
+            raise ValueError("stop-loss and take-profit prices must be finite and positive")
+        if side == "long" and stoploss_price >= takeprofit_price:
+            raise ValueError("long trades require stop-loss below take-profit")
+        if side == "short" and stoploss_price <= takeprofit_price:
+            raise ValueError("short trades require stop-loss above take-profit")
         if client_id is None:
             client_id = str(uuid4())
         if not client_id.strip() or len(client_id) > 64:
@@ -151,7 +162,7 @@ class LNMarketsGateway:
         )
         try:
             return await client.perp.isolated.new_trade(order)
-        except Exception:
+        except Exception as order_error:
             # Never retry with a new clientId after an ambiguous network error.
             # Query the original id first to discover whether the order was placed.
             try:
@@ -159,7 +170,7 @@ class LNMarketsGateway:
                     GetPerpTradeParams(client_id=client_id)
                 )
             except Exception:
-                raise
+                raise order_error
 
     async def close_trade(self, trade_id: str) -> Any:
         from lnmarkets_sdk.rest.v3.models.perp import PerpTradeParams
