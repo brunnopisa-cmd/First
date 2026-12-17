@@ -94,6 +94,7 @@ def normalize_trailing_distance(value):
     from decimal import Decimal, ROUND_CEILING
     raw = Decimal(str(value))
     if raw < Decimal("0.0005") or raw > Decimal("0.01"):
+        raise ValueError("Trailing distance outside safety bounds (0.05%–1.00%)")
     normalized = (raw / Decimal("0.001")).to_integral_value(rounding=ROUND_CEILING) * Decimal("0.001")
     if normalized < Decimal("0.001"):
         normalized = Decimal("0.001")
