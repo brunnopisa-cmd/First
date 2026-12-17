@@ -121,7 +121,7 @@ class InverseScalpPaperTests(unittest.TestCase):
         engine.free_balance_sats = 4100
         engine.on_completed_bar(bar(1000), signal("LONG"))
         result = engine.on_completed_bar(bar(1060), {"signal": "WAIT"})
-        self.assertEqual(result["event"], "entry_blocked")
+        self.assertEqual(result["event"], "risk_halt")
         self.assertTrue(engine.halted)
         self.assertIsNone(engine.position)
         self.assertIsNone(engine.pending_signal)
