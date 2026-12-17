@@ -1,3 +1,4 @@
+"""Sats-ledger backtest for the active Breakout SHORT setup.
 No exchange order routing. Historical OHLC/funding simulation only.
 """
 import csv, json, math, statistics
@@ -97,7 +98,6 @@ def stats(trades, equity_curve, start_usd, end_usd, hold_btc_end_usd):
         "wins": len(wins),
         "losses": len(losses),
         "win_rate_pct": round(100 * len(wins) / len(trades), 2) if trades else 0,
-        "net_trade_pnl_usd_at_exit": round(sum(t["net_usd_at_exit"] for t in trades), 4),
         "profit_factor": round(float(gross_profit / gross_loss), 4) if gross_loss else None,
         "liquidations": sum(t["reason"] == "LIQUIDATION" for t in trades),
         "take_profits": sum(t["reason"] == "TAKE_PROFIT" for t in trades),
