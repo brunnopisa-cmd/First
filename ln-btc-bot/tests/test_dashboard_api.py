@@ -20,7 +20,7 @@ class DashboardApiTests(unittest.IsolatedAsyncioTestCase):
         data = await response.json()
         self.assertEqual(data["mode"], "PAPER")
         self.assertFalse(data["live_orders_enabled"])
-        self.assertEqual(data["feed_status"], "connecting")
+        self.assertEqual(data["feed_status"], "offline")
         self.assertEqual(data["metrics"]["closed_trades"], 0)
 
     async def test_control_requires_bearer_token(self):
