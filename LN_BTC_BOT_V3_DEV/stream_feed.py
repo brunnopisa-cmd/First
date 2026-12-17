@@ -1,3 +1,4 @@
+"""Read-only configurable WebSocket feed for LN Markets inverse_perp BTC/USD."""
 import asyncio
 from collections import deque
 from dataclasses import dataclass
@@ -97,7 +98,6 @@ class LNMStreamFeed:
     async def start(self):
         if self.client is not None: raise RuntimeError("feed already started")
         try:
-            seed=await fetch_snapshot(limit=300,interval=self.timeframe)
             self.mark_price,self.last_price=seed.mark_price,seed.last_price
             self.funding_rate,self.funding_time=seed.funding_rate,seed.next_funding_at
             for c in seed.candles:
