@@ -97,8 +97,7 @@ class ShadowQLearner:
             side = item["side"]
             stop = float(item.get("stop", item["entry"]))
             target = float(item.get("target", item["entry"]))
-            stop_hit = low <= stop if side == "LONG" else high >= stop
-            target_hit = high >= target if side == "LONG" else low <= target
+            stop_hit = low <= stop if side == "LONG" else high >= stop            target_hit = high >= target if side == "LONG" else low <= target
             exit_price = None
             outcome = None
             # If both barriers appear inside one OHLC candle, assume stop first.
@@ -197,8 +196,7 @@ class ShadowQLearner:
         if not qualified:
             best = max(ranked, key=lambda item: item[0])
             return {"allowed": False, "decision": "WAIT",
-                    "reason": "No candidate has positive Q value and the required sample floor",
-                    "state": state, "best_q_value_bps": round(best[0], 2),
+                    "reason": "No candidate has positive Q value and the required sample floor",                    "state": state, "best_q_value_bps": round(best[0], 2),
                     "best_samples": best[3], "min_q_value_bps": min_q_value,
                     "min_samples": min_samples, "candidate_strategies": candidates,
                     "candidates": diagnostics}
