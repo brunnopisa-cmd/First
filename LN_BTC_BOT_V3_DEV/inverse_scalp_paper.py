@@ -128,10 +128,7 @@ class InverseScalpPaper:
         pos = self.position
         mark = mark_price or pos.entry_price
         gross = inverse_pnl_sats(pos.quantity_usd, pos.entry_price, mark, pos.side.lower())
-        return float(
-            self.free_balance_sats + pos.margin_sats + gross
-            - pos.closing_fee_reserve_sats
-        )
+        return self.free_balance_sats + pos.margin_sats + float(gross) - pos.closing_fee_reserve_sats
 
     def _update_drawdown(self, mark_price: float | None = None) -> float:
         equity = self._equity(mark_price)
