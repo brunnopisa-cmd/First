@@ -98,6 +98,7 @@ footer{margin-top:20px;color:#77849b;font-size:12px}
 <div class="card"><div class="label">Equity PAPER</div><div class="value" id="paperEquity">—</div><div class="sub" id="paperBalance">Saldo disponível: —</div></div>
 <div class="card"><div class="label">Posição simulada</div><div class="value" id="paperPosition">FLAT</div><div class="sub" id="paperDetails">Sem posição simulada</div></div>
 <div class="card"><div class="label">PnL aberto PAPER</div><div class="value" id="paperPnl">—</div><div class="sub" id="paperEvent">—</div></div>
+</section>
 <section class="controls">
 <h2>Controles da simulação PAPER</h2>
 <div class="fields">
