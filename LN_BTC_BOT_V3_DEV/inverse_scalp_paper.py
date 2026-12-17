@@ -237,7 +237,7 @@ class InverseScalpPaper:
             return self._close(close, timestamp, "max_hold_bars")
         return None
 
-    def on_completed_bar(self, bar: Any, signal: dict[str, Any] | None = None) -> dict[str, Any] | None:
+    def on_completed_bar(self, bar: Any, signal: dict[str, Any] | None = None, allow_entry: bool = True) -> dict[str, Any] | None:
         timestamp = self._timestamp(bar)
         if timestamp <= 0 or (self.last_bar_timestamp is not None and timestamp <= self.last_bar_timestamp):
             return None
@@ -253,7 +253,9 @@ class InverseScalpPaper:
             pending = self.pending_signal
             self.pending_signal = None
             age = timestamp - int(pending["timestamp"])
-            if 0 < age <= 90 and not self.paused and not self.halted:
+            if not allow_entry:
+                event = "stale_signal_discarded"
+            elif 0 < age <= 90 and not self.paused and not self.halted:
                 if self._open(pending["signal"], bar, timestamp):
                     event = "paper_entry"
                     self.position.bars_held = 1
@@ -271,6 +273,8 @@ class InverseScalpPaper:
                 event = "paused"
             elif self.halted:
                 event = "risk_halt"
+            elif not allow_entry:
+                event = "feed_unhealthy"
             elif side in ("LONG", "SHORT"):
                 self.pending_signal = {"signal": dict(signal), "timestamp": timestamp}
                 if event == "no_action":
