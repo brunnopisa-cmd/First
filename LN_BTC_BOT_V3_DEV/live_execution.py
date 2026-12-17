@@ -93,7 +93,8 @@ def normalize_trailing_distance(value):
     from decimal import Decimal, ROUND_CEILING
     raw = Decimal(str(value))
     if raw < Decimal("0.0005") or raw > Decimal("0.01"):
-        raise ValueError("Trailing distance outside safety bounds (0.05%–1.00%)")    normalized = (raw / Decimal("0.001")).to_integral_value(rounding=ROUND_CEILING) * Decimal("0.001")
+        raise ValueError("Trailing distance outside safety bounds (0.05%–1.00%)")
+    normalized = (raw / Decimal("0.001")).to_integral_value(rounding=ROUND_CEILING) * Decimal("0.001")
     if normalized < Decimal("0.001"):
         normalized = Decimal("0.001")
     return float(normalized)
@@ -192,7 +193,8 @@ class LNMLiveExecutor:
             side="sell" if side=="SHORT" else "buy",margin=sized.margin_sats,leverage=leverage,
             stoploss=PerpStoploss(mode="trailing",value=trail_fraction),
             clientId=client_id,label="LN-BTC-BOT-V3")
-        state["pending_submission"]={"client_id":client_id,"side":side,"bar_time":signal["bar_time"],            "created_at":datetime.now(timezone.utc).isoformat(),"status":"SUBMISSION_IN_PROGRESS"}
+        state["pending_submission"]={"client_id":client_id,"side":side,"bar_time":signal["bar_time"],
+            "created_at":datetime.now(timezone.utc).isoformat(),"status":"SUBMISSION_IN_PROGRESS"}
         _save_state(state)
         try:
             trade=await self.client.perp.isolated.new_trade(order)
