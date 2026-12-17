@@ -1,0 +1,15 @@
+{
+  "live_enabled": false,
+  "strategy": "scalping_1m",
+  "instrument": "inverse_perp",
+  "pair": "btc_usd",
+  "default_leverage": 10,
+  "minimum_leverage": 10,
+  "maximum_leverage": 50,
+  "max_risk_per_trade": 0.05,
+  "max_drawdown": 0.20,
+  "max_margin_fraction": 0.70,
+  "fee_rate": 0.001,
+  "slippage_rate": 0.0005,
+  "max_open_positions": 1
+}
