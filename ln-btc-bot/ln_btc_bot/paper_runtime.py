@@ -42,8 +42,8 @@ class PaperRuntime:
         max_holding_seconds: int = 300,
         explore: bool = True,
     ) -> None:
-        if warmup_candles < 21 or max_holding_seconds <= 0:
-            raise ValueError("warmup must be >=21 candles and max holding time positive")
+        if warmup_candles < 1 or max_holding_seconds <= 0:
+            raise ValueError("warmup must be positive and max holding time positive")
         self.engine = engine or InversePaperEngine()
         self.agent = agent or QLearningAgent(
             fee_rate=self.engine.config.fee_rate,
