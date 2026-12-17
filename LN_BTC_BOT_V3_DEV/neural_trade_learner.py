@@ -1,3 +1,4 @@
+"""Online neural learner for closed LN Markets bot trades.
 
 Pure-Python MLP; consumes only completed bot_v3 trades and entry-time audit
 snapshots. Learns after each newly matched trade. Shadow-only: never routes or
@@ -97,7 +98,6 @@ def _entry_events():
                 if ts:
                     row["_time"] = ts
                     events.append(row)
-    return events
 
 
 def _match_event(trade, events):
