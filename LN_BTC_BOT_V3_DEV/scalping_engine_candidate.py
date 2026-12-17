@@ -1,3 +1,4 @@
+"""BTC scalping signal engine. The live runner applies independent execution gates.
 
 5m trend alignment + 1m EMA pullback/reclaim + candle confirmation.
 Includes a conservative OHLC backtest helper; this module never places orders.
@@ -97,7 +98,6 @@ def evaluate_candidate(bars):
             side="WAIT"; reason="No aligned 5m trend + 1m pullback/reclaim setup"
     entry=float(last.close); stop=1.5*volatility
     # Expected 2R must exceed round-trip cost by a meaningful buffer.
-    round_trip_cost=2*(0.001+0.0005)
     target_fraction=(2*stop)/entry
     if side in ("LONG","SHORT") and target_fraction < round_trip_cost*1.5:
         side="WAIT"; reason="Expected target does not clear fees/slippage with 1.5x cost buffer"
