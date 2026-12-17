@@ -108,6 +108,14 @@ class InverseScalpPaperTests(unittest.TestCase):
         self.assertIsNone(engine.position)
         self.assertIsNone(engine.pending_signal)
 
+    def test_drawdown_lockout_clears_pending_signal_at_twenty_percent(self):
+        engine = self.make_engine()
+        engine.free_balance_sats = 4000
+        engine.on_completed_bar(bar(1000), signal("LONG"))
+        self.assertTrue(engine.halted)
+        self.assertIsNone(engine.pending_signal)
+        self.assertFalse(engine.snapshot()["live_orders_enabled"])
+
     def test_rejects_leverage_outside_user_policy(self):
         with self.assertRaises(ValueError):
             self.make_engine(leverage=5)
