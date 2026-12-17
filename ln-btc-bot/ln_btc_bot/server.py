@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from aiohttp import WSMsgType, web
+from aiohttp import web
 
 from .inverse_paper_engine import InverseBotConfig, InversePaperEngine
 from .market_feed import MarketEvent, stream_events
@@ -80,7 +80,17 @@ class MarketService:
             self.latest_candle = dict(event.data)
             closed = self.candle_gate.push(event.data)
             if closed is not None and not self.paused:
-                self.last_decision = self.runtime.on_closed_candle(closed)
+                try:
+                    result = self.runtime.on_closed_candle(closed)
+                    if result is not None:
+                        result = dict(result)
+                        closed_trade = result.get("closed_trade")
+                        if closed_trade is not None:
+                            result["closed_trade"] = vars(closed_trade)
+                        self.last_decision = result
+                except Exception as exc:
+                    self.feed_status = "error"
+                    self.last_error = str(exc)
 
     def _open_pnl_sats(self) -> float | None:
         position = self.engine.position
@@ -121,6 +131,9 @@ class MarketService:
         }
 
 
+SERVICE_KEY = web.AppKey("service", MarketService)
+
+
 def _authorized(request: web.Request, service: MarketService) -> bool:
     if not service.control_token:
         raise web.HTTPServiceUnavailable(text="PAPER control is disabled; configure DASHBOARD_TOKEN")
@@ -134,16 +147,16 @@ async def index(request: web.Request) -> web.StreamResponse:
 
 
 async def status(request: web.Request) -> web.Response:
-    return web.json_response(request.app["service"].snapshot())
+    return web.json_response(request.app[SERVICE_KEY].snapshot())
 
 
 async def trades(request: web.Request) -> web.Response:
-    service: MarketService = request.app["service"]
+    service = request.app[SERVICE_KEY]
     return web.json_response([vars(trade) for trade in service.engine.trades])
 
 
 async def pause(request: web.Request) -> web.Response:
-    service: MarketService = request.app["service"]
+    service = request.app[SERVICE_KEY]
     if not _authorized(request, service):
         raise web.HTTPUnauthorized(text="Bearer token required")
     service.paused = True
@@ -151,7 +164,7 @@ async def pause(request: web.Request) -> web.Response:
 
 
 async def resume(request: web.Request) -> web.Response:
-    service: MarketService = request.app["service"]
+    service = request.app[SERVICE_KEY]
     if not _authorized(request, service):
         raise web.HTTPUnauthorized(text="Bearer token required")
     service.paused = False
@@ -159,7 +172,7 @@ async def resume(request: web.Request) -> web.Response:
 
 
 async def websocket_status(request: web.Request) -> web.WebSocketResponse:
-    service: MarketService = request.app["service"]
+    service = request.app[SERVICE_KEY]
     socket = web.WebSocketResponse(heartbeat=20)
     await socket.prepare(request)
     try:
@@ -176,7 +189,7 @@ async def websocket_status(request: web.Request) -> web.WebSocketResponse:
 def create_app(service: MarketService | None = None) -> web.Application:
     service = service or MarketService(control_token=os.getenv("DASHBOARD_TOKEN"))
     app = web.Application()
-    app["service"] = service
+    app[SERVICE_KEY] = service
     app.router.add_get("/", index)
     app.router.add_get("/api/status", status)
     app.router.add_get("/api/trades", trades)
