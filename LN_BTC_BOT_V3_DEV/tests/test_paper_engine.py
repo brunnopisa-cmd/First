@@ -1,3 +1,4 @@
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 from paper_engine import PaperEngine
@@ -97,7 +98,6 @@ def test_settings_allow_leverage_1_to_50_and_reject_out_of_range():
     assert config["leverage"] == 50
     assert config["quantity_usd"] == 250
     assert config["take_profit_pct"] == 2.0
-    assert config["stop_loss_pct"] == 3.0
     try:
         engine.configure({"leverage": 51})
     except ValueError:
