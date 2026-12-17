@@ -83,8 +83,10 @@ class PaperRuntime:
         if self._pending is not None:
             pending = self._pending
             next_state = self.agent.state_for(self.candles, position_now)
+            exit_turnover = abs(pending["action"] - position_now)
             reward = self.agent.inverse_reward(
-                pending["action"], pending["close"], close, pending["turnover"],
+                pending["action"], pending["close"], close,
+                pending["turnover"] + exit_turnover,
                 self.engine.config.leverage, self.engine.config.fee_rate,
             )
             self.agent.update(pending["state"], pending["action"], reward, next_state)
@@ -102,6 +104,7 @@ class PaperRuntime:
             raise ValueError("Q-learning action must be -1, 0, or 1")
         previous_action = position_now
         just_closed = closed_trade is not None
+        error = None
 
         if requested_action == 0 and self.engine.position is not None:
             closed_trade = self.engine.close_position(close, timestamp, "agent_flat")
@@ -116,12 +119,6 @@ class PaperRuntime:
                     self.engine.open_position(side, close, timestamp)
                 except (ValueError, RuntimeError) as exc:
                     error = str(exc)
-                else:
-                    error = None
-            else:
-                error = None
-        else:
-            error = None
 
         actual_action = self._position()
         turnover = abs(actual_action - previous_action)
@@ -141,7 +138,7 @@ class PaperRuntime:
             "requested_action": requested_action,
             "candles_seen": len(self.candles),
             "closed_trade": closed_trade,
-            "error": locals().get("error"),
+            "error": error,
             "state_count": len(getattr(self.agent, "q", {})),
         }
 
