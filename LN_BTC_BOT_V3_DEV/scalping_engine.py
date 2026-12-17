@@ -98,6 +98,7 @@ class QLearningSelector:
     """Small tabular selector for offline/PAPER rewards only.
 
     It cannot alter risk limits, leverage, size, or authorize order execution.
+    """
     def __init__(self, actions=("trend_pullback", "breakout", "mean_reversion"),
                  alpha=0.1, gamma=0.9, epsilon=0.1):
         self.actions = tuple(actions)
