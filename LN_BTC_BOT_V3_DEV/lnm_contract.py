@@ -1,3 +1,4 @@
+"""LN Markets inverse BTC/USD contract math. All monetary outputs are in sats."""
 from decimal import Decimal, getcontext
 from typing import Literal
 
