@@ -1,3 +1,4 @@
+﻿from decimal import Decimal
 import pytest
 from lnm_contract import (
     inverse_pnl_sats, sats_to_usd, margin_sats, liquidation_price,
