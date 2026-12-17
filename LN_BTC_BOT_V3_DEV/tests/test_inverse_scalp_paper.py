@@ -100,6 +100,14 @@ class InverseScalpPaperTests(unittest.TestCase):
         self.assertFalse(engine.metrics()["evaluation_ready"])
         self.assertEqual(engine.metrics()["closed_trades"], 0)
 
+    def test_unhealthy_feed_discards_pending_entry(self):
+        engine = self.make_engine()
+        engine.on_completed_bar(bar(1000), signal("LONG"))
+        result = engine.on_completed_bar(bar(1060), {"signal": "WAIT"}, allow_entry=False)
+        self.assertEqual(result["event"], "feed_unhealthy")
+        self.assertIsNone(engine.position)
+        self.assertIsNone(engine.pending_signal)
+
     def test_rejects_leverage_outside_user_policy(self):
         with self.assertRaises(ValueError):
             self.make_engine(leverage=5)
