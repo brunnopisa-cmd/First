@@ -97,8 +97,7 @@ class PaperEngine:
             "leverage": self.leverage,
             "take_profit_pct": self.take_profit_pct,
             "stop_loss_pct": self.stop_loss_pct,
-            "entry_time": p["entry_time"].isoformat(),
-            "exit_time": now.isoformat(),
+            "entry_time": p["entry_time"].isoformat(),            "exit_time": now.isoformat(),
             "entry_price": float(p["entry"]),
             "exit_price": float(exit_price),
             "reason": reason,
@@ -197,8 +196,7 @@ class PaperEngine:
                 if self.balance_sats >= add_sats:
                     self.balance_sats -= add_sats
                     p["margin_sats"] += add_sats
-                    p["added_margin_sats"] += add_sats
-                    p["added_margin_usd"] += add_usd
+                    p["added_margin_sats"] += add_sats                    p["added_margin_usd"] += add_usd
                     self.last_event = "PAPER margin added: $" + format(add_usd, ".2f")
             self.last_topup_bar_time = current_candle.time
 
@@ -297,6 +295,5 @@ class PaperEngine:
             "unrealized_pnl_usd": round(float(sats_to_usd(unrealized, mark)), 4),
             "position": pos,
             "last_event": self.last_event,
-            "config": self.config_snapshot(),
-            "trades": list(self.trades[-10:]),
+            "config": self.config_snapshot(),            "trades": list(self.trades[-10:]),
         }
