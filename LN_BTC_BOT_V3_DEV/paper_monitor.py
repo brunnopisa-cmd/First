@@ -97,7 +97,8 @@ footer{margin-top:20px;color:#77849b;font-size:12px}
 <div class="card"><div class="label">Equity PAPER</div><div class="value" id="paperEquity">—</div><div class="sub" id="paperBalance">Saldo disponível: —</div></div>
 <div class="card"><div class="label">Posição simulada</div><div class="value" id="paperPosition">FLAT</div><div class="sub" id="paperDetails">Sem posição simulada</div></div>
 <div class="card"><div class="label">PnL aberto PAPER</div><div class="value" id="paperPnl">—</div><div class="sub" id="paperEvent">—</div></div>
-</section><section class="controls">
+</section>
+<section class="controls">
 <h2>Controles da simulação PAPER</h2>
 <div class="fields">
 <label>Notional por operação (USD)<input id="quantity" type="number" min="10" max="10000" step="10"></label>
@@ -196,7 +197,8 @@ async function refresh(){
   }
   document.getElementById('pauseButton').textContent=cfg.paused?'Retomar entradas':'Pausar entradas';
   document.getElementById('updated').textContent=s.updated_at||'—';
- }catch(e){document.getElementById('connection').textContent='SEM CONEXÃO';}}
+ }catch(e){document.getElementById('connection').textContent='SEM CONEXÃO';}
+}
 refresh();setInterval(refresh,2000);
 </script></body></html>"""
 
@@ -295,7 +297,8 @@ def update_state(feed, engine):
             "signal": signal,
             "strategy_mode": STRATEGY_MODE,
             "strategy_status": "PAPER ONLY — not approved for live execution",
-            "paper": paper,            "current_candle_time": snap["current_candle"].time.isoformat() if snap["current_candle"] else None,
+            "paper": paper,
+            "current_candle_time": snap["current_candle"].time.isoformat() if snap["current_candle"] else None,
             "updated_at": datetime.now(timezone.utc).isoformat(),
             "last_error": snap["last_error"],
             "mode": "PAPER SIMULATION",
