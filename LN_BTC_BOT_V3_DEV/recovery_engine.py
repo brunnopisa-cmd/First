@@ -1,3 +1,4 @@
+"""Bounded, idempotency-aware recovery and diagnostics for LN Markets execution."""
 import asyncio
 import json
 from datetime import datetime, timezone
@@ -97,7 +98,6 @@ class RecoveryEngine:
                 if retryable and attempt < self.max_retries:
                     self.last_error = result.get("error")
                     self.record("SAFE_PRECHECK_RETRY", attempt=attempt + 1, category=category,
-                                error_type=result.get("error_type"), error=result.get("error"))
                     self.retry_count += 1
                     await asyncio.sleep(min(2 ** attempt, 4))
                     continue
