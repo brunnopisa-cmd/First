@@ -152,9 +152,22 @@ class InverseScalpPaper:
             return False
         stop_reference = reference_entry - stop_distance if side == "LONG" else reference_entry + stop_distance
         target_reference = reference_entry + target_distance if side == "LONG" else reference_entry - target_distance
+        equity_before = self._equity()
+        remaining_drawdown_budget = max(
+            0.0, equity_before - self.baseline_sats * (1.0 - self.config.max_drawdown)
+        )
+        effective_risk = min(
+            self.config.max_risk_per_trade,
+            remaining_drawdown_budget / max(equity_before, 1.0),
+        )
+        if effective_risk <= 0:
+            self.halted = True
+            self.pending_signal = None
+            self.last_error = "Maximum PAPER drawdown reached"
+            return False
         sizing = size_inverse_order(
             balance_sats=self.free_balance_sats,
-            equity_sats=self._equity(),
+            equity_sats=equity_before,
             baseline_sats=self.baseline_sats,
             entry=reference_entry,
             stoploss=stop_reference,
@@ -162,7 +175,7 @@ class InverseScalpPaper:
             leverage=self.config.leverage,
             fee_rate=self.config.fee_rate,
             slippage_rate=self.config.slippage_rate,
-            max_risk=self.config.max_risk_per_trade,
+            max_risk=effective_risk,
             max_drawdown=self.config.max_drawdown,
             max_margin_fraction=self.config.max_margin_fraction,
         )
