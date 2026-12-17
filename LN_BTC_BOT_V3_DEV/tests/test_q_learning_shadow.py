@@ -98,6 +98,7 @@ def test_shadow_evaluates_every_candidate_with_independent_barriers(tmp_path, mo
 
 
 def test_shadow_uses_conservative_stop_first_when_both_barriers_hit(tmp_path, monkeypatch):
+    import q_learning_shadow as qmod
     learner = ShadowQLearner(tmp_path / "q.json", epsilon=0.0).load()
     history = bars(90)
     monkeypatch.setattr(learner, "_candidates", lambda _: {"ema_pullback": "LONG"})
