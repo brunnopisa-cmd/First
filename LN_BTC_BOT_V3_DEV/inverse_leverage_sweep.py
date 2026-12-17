@@ -1,3 +1,4 @@
+"""Compare leverage settings with the same active Breakout SHORT signal and risk rules."""
 import json, csv
 from pathlib import Path
 import inverse_backtest as bt
