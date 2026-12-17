@@ -1,7 +1,8 @@
-"""Chronological, PAPER-only backtest for the 1m inverse BTC/USD scalp candidate.
+"""Chronological PAPER backtest for the 1m inverse BTC/USD scalp.
 
-Signals use only candles through the current completed bar. Entries are filled
-at the next candle open by InverseScalpPaper. This script never sends orders.
+Signals use only candles available through the current completed bar. Entries
+are filled at the next candle open. Optional Q-Learning runs online in
+walk-forward order and gates PAPER entries; it never sends exchange orders.
 """
 from __future__ import annotations
 
@@ -14,7 +15,8 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from inverse_scalp_paper import InverseScalpPaper, ScalpPaperConfig
-from scalping_engine import evaluate_scalp
+from q_learning_shadow import ShadowQLearner
+from scalping_engine import atr, evaluate_scalp
 
 
 def load_bars(path: Path):
@@ -23,10 +25,8 @@ def load_bars(path: Path):
         for row in csv.DictReader(handle):
             bars.append(SimpleNamespace(
                 time=datetime.fromisoformat(row["time"].replace("Z", "+00:00")),
-                open=float(row["open"]),
-                high=float(row["high"]),
-                low=float(row["low"]),
-                close=float(row["close"]),
+                open=float(row["open"]), high=float(row["high"]),
+                low=float(row["low"]), close=float(row["close"]),
                 volume=float(row.get("volume") or 0),
             ))
     if len(bars) < 300:
@@ -37,23 +37,64 @@ def load_bars(path: Path):
     return bars
 
 
-def run_backtest(bars, config: ScalpPaperConfig) -> dict:
+def run_backtest(
+    bars, config: ScalpPaperConfig, use_q_learning: bool = False,
+    q_horizon: int = 5, q_min_samples: int = 20, q_min_value_bps: float = 0.0,
+) -> dict:
     engine = InverseScalpPaper(config)
+    learner = None
+    if use_q_learning:
+        learner = ShadowQLearner(
+            Path(".q_learning_backtest_state.json"),
+            horizon=q_horizon, fee_slippage_bps=30, seed=7,
+        )
+        learner._defer_save = True
+
     signal_counts = Counter()
     event_counts = Counter()
+    q_allowed = 0
+    q_blocked = 0
+    q_strategies = Counter()
     for index, bar in enumerate(bars):
-        # Rolling history is strictly prior/current; no future candle is visible.
         history = bars[max(0, index - 500): index + 1]
-        signal = evaluate_scalp(history)
-        signal_counts[str(signal.get("signal", "WAIT"))] += 1
-        result = engine.on_completed_bar(bar, signal, allow_entry=True)
+        base_signal = evaluate_scalp(history)
+        signal_counts[str(base_signal.get("signal", "WAIT"))] += 1
+
+        if learner is None:
+            paper_signal = base_signal
+        else:
+            if index and (bar.time - bars[index - 1].time).total_seconds() > 90:
+                learner.data["pending"] = []
+            learner.observe(history)
+            decision = learner.authorize_entry(
+                history, base_signal, min_samples=q_min_samples,
+                min_q_value=q_min_value_bps,
+            )
+            if decision.get("allowed"):
+                q_allowed += 1
+                action = decision.get("selected_strategy", "unknown")
+                q_strategies[action] += 1
+                volatility = atr(history, 14)
+                stop_distance = 1.2 * float(volatility) if volatility else 0.0
+                paper_signal = {
+                    "signal": decision["decision"],
+                    "stop_distance": stop_distance,
+                    "take_profit_distance": 1.8 * stop_distance,
+                    "strategy": action,
+                } if stop_distance > 0 else {"signal": "WAIT"}
+            else:
+                q_blocked += 1
+                paper_signal = {"signal": "WAIT", "reason": decision.get("reason")}
+
+        result = engine.on_completed_bar(bar, paper_signal, allow_entry=True)
         if result:
             event_counts[result["event"]] += 1
 
     trades = engine.trades
-    return {
+    report = {
         "mode": "PAPER_BACKTEST",
         "live_orders_enabled": False,
+        "q_learning_gate": use_q_learning,
         "bars": len(bars),
         "first_bar": bars[0].time.isoformat(),
         "last_bar": bars[-1].time.isoformat(),
@@ -76,6 +117,17 @@ def run_backtest(bars, config: ScalpPaperConfig) -> dict:
         "evaluation_ready": len(trades) >= 100,
         "warning": "Research result only; no profitability or future performance is implied.",
     }
+    if learner is not None:
+        report["q_learning"] = {
+            "horizon_bars": q_horizon,
+            "min_samples": q_min_samples,
+            "min_q_value_bps": q_min_value_bps,
+            "allowed_bars": q_allowed,
+            "blocked_bars": q_blocked,
+            "selected_strategies": dict(q_strategies),
+            "status": learner.status("WALK_FORWARD"),
+        }
+    return report
 
 
 def main() -> None:
@@ -89,20 +141,24 @@ def main() -> None:
     parser.add_argument("--fee-rate", type=float, default=0.001)
     parser.add_argument("--slippage-rate", type=float, default=0.0005)
     parser.add_argument("--max-hold-bars", type=int, default=5)
+    parser.add_argument("--q-learning", action="store_true")
+    parser.add_argument("--q-horizon", type=int, default=5)
+    parser.add_argument("--q-min-samples", type=int, default=20)
+    parser.add_argument("--q-min-value-bps", type=float, default=0.0)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
 
     config = ScalpPaperConfig(
-        starting_balance_sats=args.balance_sats,
-        leverage=args.leverage,
-        fee_rate=args.fee_rate,
-        slippage_rate=args.slippage_rate,
-        max_risk_per_trade=args.risk,
-        max_drawdown=args.drawdown,
-        max_margin_fraction=args.margin_fraction,
-        max_hold_bars=args.max_hold_bars,
+        starting_balance_sats=args.balance_sats, leverage=args.leverage,
+        fee_rate=args.fee_rate, slippage_rate=args.slippage_rate,
+        max_risk_per_trade=args.risk, max_drawdown=args.drawdown,
+        max_margin_fraction=args.margin_fraction, max_hold_bars=args.max_hold_bars,
     )
-    report = run_backtest(load_bars(args.csv), config)
+    report = run_backtest(
+        load_bars(args.csv), config, use_q_learning=args.q_learning,
+        q_horizon=args.q_horizon, q_min_samples=args.q_min_samples,
+        q_min_value_bps=args.q_min_value_bps,
+    )
     rendered = json.dumps(report, indent=2, ensure_ascii=False)
     print(rendered)
     if args.output:
