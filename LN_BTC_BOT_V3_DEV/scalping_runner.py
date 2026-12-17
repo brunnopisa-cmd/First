@@ -77,7 +77,7 @@ async def run():
                     "running_positions":len(audit["running"]),"open_orders":len(audit["open_orders"])},
                 mark_price=audit["mark_price"],warning="Real funds mode. Single position; exchange trailing stop; risk gates active." if executor.enabled() else "Live gate is off; no orders can be submitted.")
             await feed.start()
-            learner=ShadowQLearner(ROOT/"reports"/"q_learning_shadow_state.json").load()
+            learner=ShadowQLearner(ROOT/"reports"/"q_learning_shadow_state_h5.json",horizon=int(os.getenv("QL_HORIZON_BARS","5")),fee_slippage_bps=30).load()
             paper=InverseScalpPaper(ScalpPaperConfig(
                 starting_balance_sats=float(os.getenv("PAPER_STARTING_BALANCE_SATS","5000")),
                 leverage=float(os.getenv("PAPER_LEVERAGE","10")),
@@ -133,7 +133,13 @@ async def run():
                 paper_mark=paper.mark_to_market(float(snap["mark_price"])) if healthy and snap.get("mark_price") else None
                 if bar is not None and bar.time!=last_paper_bar:
                     last_paper_bar=bar.time
-                    paper_signal=base_sig if healthy else {"signal":"WAIT","reason":"Feed unhealthy; new PAPER entries blocked"}
+                    paper_signal={"signal":"WAIT","reason":"Q-Learning gate rejected or feed unhealthy"}
+                    if healthy and q_decision.get("allowed"):
+                        paper_vol=atr(bars,14)
+                        if paper_vol and float(paper_vol)>0:
+                            paper_stop=1.2*float(paper_vol)
+                            paper_signal={"signal":q_decision["decision"],"stop_distance":paper_stop,
+                                "take_profit_distance":1.8*paper_stop,"strategy":q_decision.get("selected_strategy")}
                     paper_result=paper.on_completed_bar(bar,paper_signal,allow_entry=healthy)
                     publish(paper=paper.snapshot(),paper_mark=paper_mark,paper_last_result=paper_result)
                     if paper_result and paper_result.get("event") in ("paper_entry","paper_exit"):
