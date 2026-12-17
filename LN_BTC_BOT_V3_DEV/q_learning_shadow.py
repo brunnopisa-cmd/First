@@ -98,6 +98,7 @@ class ShadowQLearner:
             side = item["side"]
             stop = float(item.get("stop", item["entry"]))
             target = float(item.get("target", item["entry"]))
+            stop_hit = low <= stop if side == "LONG" else high >= stop
             target_hit = high >= target if side == "LONG" else low <= target
             exit_price = None
             outcome = None
