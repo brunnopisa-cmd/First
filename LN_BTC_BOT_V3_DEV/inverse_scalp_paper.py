@@ -156,15 +156,13 @@ class InverseScalpPaper:
         remaining_drawdown_budget = max(
             0.0, equity_before - self.baseline_sats * (1.0 - self.config.max_drawdown)
         )
-        effective_risk = min(
-            self.config.max_risk_per_trade,
-            remaining_drawdown_budget / max(equity_before, 1.0),
-        )
-        if effective_risk <= 0:
+        required_risk_budget = equity_before * self.config.max_risk_per_trade
+        if remaining_drawdown_budget < required_risk_budget:
             self.halted = True
             self.pending_signal = None
-            self.last_error = "Maximum PAPER drawdown reached"
+            self.last_error = "Insufficient drawdown headroom for one full-risk PAPER trade"
             return False
+        effective_risk = self.config.max_risk_per_trade
         sizing = size_inverse_order(
             balance_sats=self.free_balance_sats,
             equity_sats=equity_before,
