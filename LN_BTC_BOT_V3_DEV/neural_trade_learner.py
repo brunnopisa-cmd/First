@@ -98,6 +98,7 @@ def _entry_events():
                 if ts:
                     row["_time"] = ts
                     events.append(row)
+    return events
 
 
 def _match_event(trade, events):
