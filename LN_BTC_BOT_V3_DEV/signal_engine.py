@@ -1,3 +1,4 @@
+"""Signal logic over completed 5-minute inverse_perp candles."""
 from datetime import timezone
 
 def ema(values, period=21):
