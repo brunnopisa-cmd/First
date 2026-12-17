@@ -1,3 +1,4 @@
+"""Read-only public market data adapter for LN Markets REST v3."""
 import asyncio
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
