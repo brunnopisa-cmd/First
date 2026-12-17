@@ -99,6 +99,7 @@ def _entry_events():
                     events.append(row)
     return events
 
+
 def _match_event(trade, events):
     side = "LONG" if str(trade.get("side", "")).lower() in ("buy", "long") else "SHORT"
     filled = _parse_time(trade.get("filled_at") or trade.get("created_at"))
@@ -196,7 +197,8 @@ def update_from_learning_file():
             for item in state["replay"]:
                 _adam_update(model, item["x"], item["y"])
         state["learned_trade_ids"].append(tid)
-        updates += 1    n = len(state["learned_trade_ids"])
+        updates += 1
+    n = len(state["learned_trade_ids"])
     predictions_enabled = n >= MIN_SAMPLES
     state["status"] = "SHADOW_PREDICTION_READY" if predictions_enabled else "LEARNING_WARMUP"
     state["updated_at"] = datetime.now(timezone.utc).isoformat()
