@@ -1,3 +1,4 @@
+from recovery_engine import classify_error
 
 def test_timeout_is_transient():
     assert classify_error("TimeoutError", "request timed out") == ("TRANSIENT", True)
