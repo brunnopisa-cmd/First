@@ -1,0 +1,26 @@
+# Private configuration and credentials
+live_config.json
+live_risk_state.json
+paper_config_v3.json
+.env
+.env.*
+lnbot.txt
+*.pem
+*.key
+*.p12
+
+# Account/trading state and private history
+reports/
+data/
+models/
+*.sqlite
+*.db
+
+# Python/build artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+dist/
+build/
