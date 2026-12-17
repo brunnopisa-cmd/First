@@ -98,6 +98,7 @@ class PaperEngine:
             "leverage": self.leverage,
             "take_profit_pct": self.take_profit_pct,
             "stop_loss_pct": self.stop_loss_pct,
+            "entry_time": p["entry_time"].isoformat(),
             "exit_time": now.isoformat(),
             "entry_price": float(p["entry"]),
             "exit_price": float(exit_price),
