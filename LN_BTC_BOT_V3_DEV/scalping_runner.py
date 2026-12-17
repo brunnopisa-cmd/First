@@ -97,7 +97,8 @@ async def run():
                 ticker_age=(now-snap["last_ticker_at"]).total_seconds() if snap.get("last_ticker_at") else 999999
                 bar_age=(now-bars[-1].time).total_seconds() if bars else 999999
                 # Mark-price freshness must come from ticker events, not the much slower OHLC stream.
-                healthy=bool(snap["connected"] and snap["mark_price"] and ticker_age<=15 and bar_age<=120)                if not healthy: sig={"signal":"WAIT","reason":"Feed stale/disconnected; live entries blocked","bars":len(bars),"timeframe":"1m"}
+                healthy=bool(snap["connected"] and snap["mark_price"] and ticker_age<=15 and bar_age<=120)
+                if not healthy: sig={"signal":"WAIT","reason":"Feed stale/disconnected; live entries blocked","bars":len(bars),"timeframe":"1m"}
                 if healthy and sig.get("signal") in ("LONG","SHORT"):
                     entry=float(snap["mark_price"]);dist=float(sig["stop_distance"])
                     try:
