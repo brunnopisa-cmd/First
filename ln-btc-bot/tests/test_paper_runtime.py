@@ -70,8 +70,8 @@ class PaperRuntimeTests(unittest.TestCase):
 
     def test_waits_for_warmup_then_opens_one_paper_position(self):
         runtime, engine, _ = self.make_runtime()
-        self.assertIsNone(runtime.on_closed_candle(candle(1000)))
-        self.assertIsNone(runtime.on_closed_candle(candle(1060)))
+        self.assertEqual(runtime.on_closed_candle(candle(1000))["action"], "warmup")
+        self.assertEqual(runtime.on_closed_candle(candle(1060))["action"], "warmup")
         result = runtime.on_closed_candle(candle(1120))
         self.assertEqual(result["action"], "long")
         self.assertEqual(engine.position.side, "long")
