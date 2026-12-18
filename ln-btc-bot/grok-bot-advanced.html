@@ -64,7 +64,7 @@ function App(){
  ['Sniper','04','Escolhe LONG ou SHORT somente após aprovação dos filtros.'],
  ['Exit','05','Monitora take profit, stop loss e tempo máximo da posição.'],
  ['Logger','06','Registra sinais, vetos, entradas, saídas e atualiza a curva do portfólio.']
- ].map(([name,num,desc])=><article className="agent" key={name}><div className="agenthead"><span className="agentname">{num} · {name}</span><span className={'state '+(agents[name]==='Ativo'||agents[name].includes('Aprovado')||agents[name].includes('encerrada')?'ok':agents[name].includes('VETO')||agents[name].includes('Bloqueio')?'warn':'')}>{agents[name]}</span></div><p>{desc}</p></article>)}
+ ].map(([name,num,desc])=>{const key=name==='Rug Filter'?'Rug':name==='Risk / Veto'?'Risk':name;const status=agents[key]||'Aguardando';return <article className="agent" key={name}><div className="agenthead"><span className="agentname">{num} · {name}</span><span className={'state '+(status==='Ativo'||status.includes('Aprovado')||status.includes('encerrada')?'ok':status.includes('VETO')||status.includes('Bloqueio')?'warn':'')}>{status}</span></div><p>{desc}</p></article>})}
  </section>
  <div className="layout section">
  <section className="card"><h2>Grok Bot Log</h2><div className="log">{logs.map((l,i)=><div className="logline" key={i}><span className="logtime">{l.t}</span><span className="logmsg">{l.m}</span></div>)}</div></section>
