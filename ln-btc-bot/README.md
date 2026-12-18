@@ -1,5 +1,10 @@
 # LN BTC BOT V3 DEV — reconstrução controlada
 
+## Grok Bot Advanced (dashboard PAPER)
+
+A interface React de demonstração com seis agentes coordenados está disponível em [`grok-bot-advanced.html`](./grok-bot-advanced.html). Ela inicia com US$ 42,18 fictícios, permite alavancagem configurável até 20x e simula uma posição por vez, com TP/SL e encerramento após cinco ciclos. O preço e o volume são sintéticos; o motor de agentes é uma demonstração simplificada no navegador, não está conectado à LN Markets e não envia ordens. O Q-Learning existente permanece separado e ainda não foi integrado a esse painel.
+
+
 > Estado: **núcleo PAPER e agente Q-Learning experimental implementados**; ainda não é a réplica do bot original do PC nem está conectado à LN Markets.
 
 Esta pasta é independente do **WIN Trading Desk** existente na raiz do repositório.
